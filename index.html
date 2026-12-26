@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Punto Cervecero, cervezas y licores</title>
-<meta property="og:title" content="Punto Cervecero · Cervezas y licores"><meta property="og:description" content="Arma tu pedido y envíalo por WhatsApp">
+<title>Punto Cervecero · La mesa de las 7</title>
+<meta property="og:title" content="La mesa de las 7 · Punto Cervecero"><meta property="og:description" content="¿A quién le guardas la silla?">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700;800&display=swap">
 <style>
 :root{--bg:#faf9ee;--nav:#f5f3e2;--card:#fff;--ink:#1b2922;--muted:#4a5a52;--sage:#2e5c48;--soft:#eaf2ee;--sagefg:#fff;--line:#dcd8c6;--shadow:0 3px 12px rgba(27,41,34,.07);--big:0 12px 30px rgba(27,41,34,.22);--tl:90%;--ts:48%;--sp:cubic-bezier(.22,1,.36,1);--bo:cubic-bezier(.34,1.56,.64,1);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -93,7 +93,7 @@ label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 4px}
 .card .info>p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pista{max-width:720px;margin:14px auto 0;padding:0 16px;text-align:center;color:var(--muted);font-weight:700;font-size:.88rem}
 @media (max-width:360px){.tile{width:92px;height:92px}}
-/* Paleta Punto Cervecero */
+/* Paleta Fruta y Vida */
 :root{--bg:#fffdf7;--nav:#f3f8e8;--card:#fff;--ink:#17261b;--muted:#4c5b4f;--sage:#14532d;--soft:#eef7df;--sagefg:#fff;--line:#d5e6b5}
 @media (prefers-color-scheme:dark){:root{--bg:#101a13;--nav:#152218;--card:#1b2a1f;--ink:#f4f7ee;--muted:#bccbbd;--sage:#a5d86a;--soft:rgba(122,185,41,.16);--sagefg:#0e1a10;--line:#34482f}}
 .hero{background:linear-gradient(165deg,#1b6b3a,#0f4224);color:#fff;border-bottom:5px solid #7ab929;box-shadow:0 6px 20px rgba(15,66,36,.3)}
@@ -113,30 +113,43 @@ html{scroll-behavior:smooth}
 #fi.ya,#fi.ya .fbox{transition:none}
 ::view-transition-group(foto){animation-duration:.32s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 ::view-transition-old(foto),::view-transition-new(foto){height:100%;object-fit:cover}
-/* Paleta Punto Cervecero */
-:root{--bg:#fbf6e9;--nav:#f4ead0;--card:#fff;--ink:#221d17;--muted:#5d5447;--sage:#5a3810;--soft:#fbeec4;--sagefg:#fff;--line:#e4d5ab}
-@media (prefers-color-scheme:dark){:root{--bg:#14110d;--nav:#1d1913;--card:#242019;--ink:#f8f1e0;--muted:#c4baa5;--sage:#f0b429;--soft:rgba(240,180,41,.14);--sagefg:#1a1408;--line:#423a2a}}
-.hero{background:linear-gradient(165deg,#2b2318,#14110d);border-bottom:6px solid #e8a317}
-h1{color:#e8a317}h1 span{color:#fbf6e9}
-.badge{background:#fbf6e9;color:#221d17}
-.acts a,.acts button{border-color:#e8a317}
-#fab{background:#e8a317;color:#1a1408}
-#edad{position:fixed;inset:0;z-index:99;background:#14110d;color:#fbf6e9;display:grid;place-content:center;text-align:center;padding:24px;gap:10px}
-#edad button{min-height:48px;padding:0 24px;border-radius:14px;border:2px solid #e8a317;background:#e8a317;color:#1a1408;font:800 1rem sans-serif;cursor:pointer}
-#edad a{color:#fbf6e9}
-.ley{text-align:center;font-size:.8rem;color:var(--muted);padding:16px}
 </style>
 </head>
 <body>
-<div id="edad" role="dialog" aria-modal="true" aria-label="Verificación de edad"><h2>¿Eres mayor de 18 años?</h2><button type="button" onclick="this.parentNode.remove()">Sí, soy mayor de edad</button><a href="https://www.google.com">No, soy menor</a></div>
+<div id="edad" role="dialog" aria-modal="true" aria-label="Verificación de edad"><h2>¿Eres mayor de 18 años?</h2><button type="button" onclick="this.parentNode.remove();try{sessionStorage.setItem('pc_edad',1)}catch(e){}">Sí, soy mayor de edad</button><a href="https://www.google.com">No, soy menor</a></div>
+<script>try{if(sessionStorage.getItem("pc_edad"))document.getElementById("edad").remove()}catch(e){}</script>
 <header class="hero">
-  <div class="fr1" aria-hidden="true">🍺🥃🍷</div>
-  <h1>Punto <span>Cervecero</span></h1>
-  <p>Cervezas, vinos y licores</p>
-  <span class="badge">Muestra · precios de referencia</span>
-  <span id="op" hidden></span>
-  <div class="acts"><button id="snd" type="button"></button></div>
+<div class="fr1" aria-hidden="true">🍺🥃🍷</div>
+<h1>Punto <span>Cervecero</span></h1>
+<p>Cervezas, vinos y licores</p>
+<span class="badge">Muestra · precios de referencia</span><span id="op" hidden></span>
+<div class="acts"><button id="snd" type="button"></button></div>
 </header>
+<!-- Campaña: La pausa de las 3 -->
+<style>
+#pausa{max-width:720px;margin:18px auto 0;padding:0 16px;text-align:center}
+#pausa h2{margin:12px 0 2px;font-size:1.9rem}
+#pausa>p{margin:0 0 10px;color:var(--muted);font-weight:700}
+.pf{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:18px;background:var(--soft);font-size:2.6rem}
+.pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf.ancha{aspect-ratio:3/2}.pf.cuad{aspect-ratio:1}
+#pcombos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pc{display:flex;flex-direction:column;gap:5px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--shadow)}
+.pc small{color:var(--muted);font-weight:700}
+.pc b{color:var(--sage);font-size:1.15rem}
+.pc .btn{margin-top:auto;padding:11px}
+#pausa a.btn{display:block;text-decoration:none}
+.pvoto{display:flex;gap:8px}
+</style>
+<section id="pausa" aria-label="La mesa de las 7">
+  <div class="pf ancha"><span aria-hidden="true">🍻</span><img src="mesa-portada.jpeg" alt="Amigos compartiendo una mesa" onerror="this.remove()"></div>
+  <h2>La mesa de las 7</h2>
+  <p>La cerveza es la excusa. La silla es para ti. ¿A quién se la guardas?</p>
+  <div id="pcombos"></div>
+  <a class="btn alt" id="pinvita" target="_blank" rel="noopener">💬 Invita a alguien</a>
+  <div id="pvota" hidden><p><b>¿Qué quieres en la próxima mesa?</b></p><div class="pvoto"></div></div>
+  <a class="btn alt" href="#q">Ver toda la carta ↓</a>
+</section>
 <div class="sb"><input id="q" type="search" placeholder="Buscar: cerveza, ron, whisky…" aria-label="Buscar productos"><button id="rcv" class="rcv" type="button" hidden>↩ Recuperar mi último pedido</button></div>
 <nav id="chips" aria-label="Categorías"></nav>
 <p class="pista">👆 Toca un producto para ver el detalle</p>
@@ -148,6 +161,14 @@ h1{color:#e8a317}h1 span{color:#fbf6e9}
     <div class="fbar"><button type="button" id="fprev" aria-label="Anterior">‹</button><span id="fnum"></span><button type="button" id="fnext" aria-label="Siguiente">›</button><button type="button" id="fx" aria-label="Cerrar">✕</button></div>
     <div id="track"></div>
     <button class="btn alt" id="fver" type="button">Ver pedido</button>
+  </div>
+</div>
+<div id="pfi" role="dialog" aria-modal="true" aria-label="Combos de la mesa">
+  <div class="fbox">
+    <div class="fbar"><button type="button" id="pprev" aria-label="Anterior">‹</button><span id="pnum"></span><button type="button" id="pnext" aria-label="Siguiente">›</button><button type="button" id="px" aria-label="Cerrar">✕</button></div>
+    <div id="ptabs"></div>
+    <div id="ptr"></div>
+    <button class="btn alt" id="pver" type="button">Ver pedido</button>
   </div>
 </div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Tu pedido">
@@ -189,11 +210,10 @@ h1{color:#e8a317}h1 span{color:#fbf6e9}
   </div>
 </div>
 <script>
-var WA="",DOM=0,H=[11,21]; // H = horario en hora de Bogotá: AJÚSTALO
-var OFF=[]; // nombres de productos agotados
-// FOTOS: "nombre exacto del producto":"enlace". Sin foto se muestra el icono.
+var WA="",DOM=0,H=[11,21]; // WA: 57 + celular del negocio · DOM: valor del domicilio
+var OFF=[];
+// FOTOS: "nombre exacto del producto":"archivo.jpg"
 var FOTOS={};
-// Producto: [nombre, descripción, precio o [[variante, precio]]]
 var C=[
 {"n": "Cerveza", "e": "🍺", "h": 42, "i": [["Águila lata 330 ml", "Unidad", 4200], ["Poker lata 330 ml", "Unidad", 3800], ["Club Colombia Dorada 330 ml", "Lata, unidad", 4500], ["Budweiser lata 269 ml", "Unidad", 3700], ["Corona 330 ml", "Botella, unidad", 5200], ["Heineken 330 ml", "Botella, unidad", 5000], ["Stella Artois 300 ml", "Botella, unidad", 5000], ["Sixpack Águila", "6 latas de 330 ml", 19900], ["Sixpack Poker", "6 latas de 330 ml", 19900], ["Paca Águila x24", "24 latas de 330 ml", 74900], ["Paca Poker x24", "24 latas de 330 ml", 73900], ["Paca Club Colombia x24", "24 latas de 330 ml", 76900], ["Caja Corona x24", "24 botellas de 330 ml", 93900], ["Caja Heineken x24", "24 botellas de 330 ml", 93900]]},
 {"n": "Aguardiente", "e": "🥃", "h": 190, "i": [["Aguardiente Amarillo Botella x 750ml", "Aguardiente Amarillo de Manzanares sin azúcar, botella 750 ml", 57800], ["Aguardiente Amarillo 1/2 x 375ml", "Aguardiente Amarillo de Manzanares sin azúcar, media botella 375 ml", 33900], ["Aguardiente Antioqueño Azul 1/2 x 375ml", "Aguardiente Antioqueño sin azúcar, tapa azul, presentación 375 ml", 32900], ["Aguardiente Antioqueño Azul Botella x 750ml", "Aguardiente Antioqueño sin azúcar, tapa azul, botella 750 ml", 54900], ["Aguardiente Antioqueño Real Amarillo Botella", "Aguardiente Antioqueño Real sin azúcar, botella", 57900], ["Aguardiente Antioqueño Real Silver Botella", "Aguardiente Antioqueño Real Silver, botella", 92900], ["Aguardiente Antioqueño Rojo 1/2 x 375ml", "Aguardiente Antioqueño tradicional, tapa roja, media botella", 32900], ["Aguardiente Antioqueño Rojo Botella x 750ml", "Aguardiente Antioqueño tradicional, tapa roja, botella 750 ml", 54900], ["Aguardiente Antioqueño Verde 1/2 x 375ml", "Aguardiente Antioqueño tradicional, tapa verde, media botella", 30900], ["Aguardiente Antioqueño Verde Botella x 750ml", "Aguardiente Antioqueño tradicional, tapa verde, botella 750 ml", 51800]]},
@@ -238,7 +258,7 @@ function isDom(){return $("input[name=t]:checked").value==="Domicilio"}
 function last(){var l=store("pc_last");return l&&l.c&&Date.now()-l.t<1800000?l:null}
 function load(o){cart={};for(var k in o)if(L[k]&&o[k]>0)cart[k]=Math.min(o[k],MAX)}
 function res(){var t=sum(),d=isDom()?DOM:0;$("#ad").hidden=!isDom();
-  $("#res").innerHTML='<div class="line"><span>Subtotal</span><span>'+fmt(t)+'</span></div><div class="line"><span>Domicilio</span><span>'+(isDom()?"Por confirmar":fmt(0))+'</span></div><div class="tot"><span>Total</span><span>'+fmt(t+d)+'</span></div>'}
+  $("#res").innerHTML='<div class="line"><span>Subtotal</span><span>'+fmt(t)+'</span></div><div class="line"><span>Domicilio</span><span>'+(d?fmt(d):isDom()?"Por confirmar":"Sin costo")+'</span></div><div class="tot"><span>Total</span><span>'+fmt(t+d)+'</span></div>'}
 function render(){
   var ks=Object.keys(cart),n=0;ks.forEach(function(k){n+=cart[k]});
   $("#fab").classList.toggle("show",n>0);$("#fq").textContent="Ver pedido ("+n+")";$("#ft").textContent=$("#sub").textContent=fmt(sum());$("#ft").textContent=fmt(sum());
@@ -254,9 +274,9 @@ function beep(f){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webki
 function sl(){$("#snd").textContent=snd?"🔊 Sonido":"🔇 Sonido"}
 sl();$("#snd").onclick=function(){snd=!snd;store("pc_snd",snd);sl();beep(660)};
 function show(n){[1,2,3].forEach(function(i){$("#v"+i).hidden=i!==n});$(".panel").scrollTop=0}
-function open(){$("#sheet").classList.add("open");document.body.classList.add("lock")}
+function abrirHoja(){$("#sheet").classList.add("open");document.body.classList.add("lock")}
 function close(){$("#sheet").classList.remove("open");document.body.classList.remove("lock")}
-$("#fab").onclick=function(){show(1);open()};
+$("#fab").onclick=function(){show(1);abrirHoja()};
 $("#go").onclick=function(){show(2)};$("#back").onclick=function(){show(1)};
 $("#sheet").onclick=function(e){if(e.target===this||e.target.hasAttribute("data-close"))close()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
@@ -269,7 +289,7 @@ document.addEventListener("click",function(e){
 var ct;function disarm(){var c=$("#clr");clearTimeout(ct);c.classList.remove("arm");c.textContent="Vaciar pedido"}
 $("#clr").onclick=function(){if(!this.classList.contains("arm")){this.classList.add("arm");this.textContent="¿Seguro? Toca de nuevo para vaciar";ct=setTimeout(disarm,3000);return}
   disarm();cart={};render();close();toast("Pedido vaciado")};
-function rec(){var l=last();if(!l)return;load(l.c);store("pc_last",null);render();show(1);open()}
+function rec(){var l=last();if(!l)return;load(l.c);store("pc_last",null);render();show(1);abrirHoja()}
 $("#rcv").onclick=$("#rec").onclick=rec;
 $$("input[name=t]").forEach(function(r){r.onchange=res});
 var cu=store("pc_cust")||{};["n","p","a","r"].forEach(function(i){if(cu[i])$("#"+i).value=cu[i]});
@@ -285,7 +305,7 @@ $("#v2").onsubmit=function(e){
   bad("");
   var t=sum(),m="*Pedido Punto Cervecero*\n";
   for(var k in cart)m+="• "+cart[k]+" x "+L[k].n+" — "+fmt(L[k].p*cart[k])+"\n";
-  m+="\nSubtotal: "+fmt(t)+(dom?"\nDomicilio: por confirmar":"")+"\n*Total: "+fmt(t+(dom?DOM:0))+"*\nEntrega: "+(dom?"Domicilio":"Recoger en el local")+"\nNombre: "+n+"\nCelular: "+tel;
+  m+="\nSubtotal: "+fmt(t)+(dom?"\nDomicilio: "+(DOM?fmt(DOM):"por confirmar"):"")+"\n*Total: "+fmt(t+(dom?DOM:0))+"*\nEntrega: "+(dom?"Domicilio":"Recoger en el local")+"\nNombre: "+n+"\nCelular: "+tel;
   if(dom)m+="\nDirección: "+a+(r?" ("+r+")":"");
   if(o)m+="\nNota: "+o;
   store("pc_cust",{n:n,p:tel,a:a,r:r});store("pc_last",{c:cart,t:Date.now()});
@@ -332,7 +352,7 @@ function abre(c){
 tr.addEventListener("scroll",num,{passive:true});
 $("#fprev").onclick=function(){mueve(-1)};$("#fnext").onclick=function(){mueve(1)};
 $("#fx").onclick=cierra;$("#fi").onclick=function(e){if(e.target===this)cierra()};
-$("#fver").onclick=function(){cierra();show(1);open()};
+$("#fver").onclick=function(){cierra();show(1);abrirHoja()};
 document.addEventListener("keydown",function(e){if(!$("#fi").classList.contains("open"))return;
   if(e.key==="Escape")cierra();if(e.key==="ArrowLeft")mueve(-1);if(e.key==="ArrowRight")mueve(1)});
 document.addEventListener("touchstart",function(){},{passive:true});
@@ -395,7 +415,7 @@ cierra=function(){
 };
 $("#fx").onclick=cierra;
 fi.onclick=function(e){if(e.target===fi)cierra()};
-$("#fver").onclick=function(){cierra();show(1);open()};
+$("#fver").onclick=function(){cierra();show(1);abrirHoja()};
 })();
 </script>
 <!-- Menú de secciones: ☰, flecha y seguimiento -->
@@ -446,7 +466,7 @@ if(document.fonts)document.fonts.ready.then(medir);
 $("#menu").insertAdjacentElement("beforebegin",$("#nada"));
 $("#q").addEventListener("input",function(){$("#nada").hidden=!!$("main section:not([hidden])")});
 
-var capas=["#fi","#sheet","#secs"].map($),hondo=0,saltar=false;
+var capas=["#fi","#sheet","#secs","#pfi"].map($),hondo=0,saltar=false;
 function abiertas(){return capas.filter(function(x){return x.classList.contains("open")})}
 function ajustar(){
   if(saltar)return;
@@ -462,7 +482,7 @@ addEventListener("popstate",function(){
   var a=abiertas(),s=a.filter(function(x){return x.id==="sheet"}).pop();
   if(!a.length)return;
   hondo--;
-  if(s)close();else if(a[0].id==="secs")$("#scerrar").click();else $("#fx").click();
+  if(s)close();else if(a[0].id==="secs")$("#scerrar").click();else if(a[0].id==="pfi")$("#px").click();else $("#fx").click();
 });
 })();
 </script>
@@ -480,13 +500,15 @@ addEventListener("popstate",function(){
 <details id="uso"><summary>Cómo pedir</summary><ol>
 <li>Elige tus productos y toca <b>+</b>.</li><li>Toca <b>Ver pedido</b> y revisa las cantidades.</li><li>Escribe tus datos y elige domicilio o recoger.</li><li>Envía el mensaje en WhatsApp. El pedido queda confirmado cuando el negocio responde.</li></ol></details>
 <details id="datos"><summary>Política de uso y protección de datos</summary>
-<p><b>Responsable:</b> Punto Cervecero (dirección y contacto por confirmar).</p>
+<p><b>Responsable:</b> Fruta y Vida, Bogotá (dirección y WhatsApp por definir).</p>
 <p><b>Uso de la página:</b> sirve para consultar la carta y armar pedidos. Precios, disponibilidad y entrega los confirma el negocio por WhatsApp.</p>
 <p><b>Qué pedimos:</b> nombre, celular, dirección y referencias para domicilios, y la nota que escribas.</p>
 <p><b>Para qué:</b> solo para preparar, confirmar y entregar tu pedido.</p>
+<p><b>En tu celular:</b> se guarda tu último pedido para saludarte y ayudarte a repetirlo, y si llegaste por una invitación, para indicarlo en tu pedido. Puedes borrarlo cuando quieras.</p>
 <p><b>Dónde quedan:</b> en el chat de WhatsApp del negocio y en este celular. La página no tiene base de datos propia.</p>
 <p><b>Tus derechos:</b> puedes consultar, corregir o pedir que borren tus datos, y retirar tu autorización, escribiendo al WhatsApp del negocio.</p>
 <button type="button" id="borrar">Borrar mis datos de este celular</button></details>
+<p><b>El exceso de alcohol es perjudicial para la salud. Prohíbese el expendio de bebidas embriagantes a menores de edad.</b></p>
 <p id="cred">Desarrollo e implementación: <b>QubitId</b><br>Jose Jimy Guluma C · <a href="https://wa.me/573227002789" target="_blank" rel="noopener">322 700 2789</a><br><a href="mailto:qubitid.soluciones@gmail.com">qubitid.soluciones@gmail.com</a><br>Creado con apoyo de Claude, IA de Anthropic</p>
 </footer>
 <script>
@@ -501,46 +523,490 @@ $("#leer").onclick=function(){$("#sheet").classList.remove("open");document.body
 var b=$("#borrar"),armado;
 b.onclick=function(){
   if(!armado){armado=true;b.textContent="¿Seguro? Toca de nuevo para borrar";setTimeout(function(){armado=false;b.textContent="Borrar mis datos de este celular"},3000);return}
-  try{["cust","last","cart"].forEach(function(k){localStorage.removeItem("pc_"+k)})}catch(e){}
+  try{["cust","last","cart","prev","pausa","inv"].forEach(function(k){localStorage.removeItem("pc_"+k)})}catch(e){}
   location.reload();
 };
 })();
 </script>
+<!-- Ajuste de tamaño de las fotos -->
 <style>
-.tile:has(.ean),.big:has(img[src*="openfoodfacts"]){background:#fff}
-.tile .ean img{object-fit:contain}
+.big{height:min(calc((min(100vw,520px) - 32px) * .75),44vh)}
+</style>
+<!-- Animaciones: vuelo al pedido, ✓ y miniaturas -->
+<style>
+#fab{align-items:center;gap:8px;padding-left:16px;padding-right:16px;white-space:nowrap}
+#fichas{display:flex;justify-content:center;flex:1;min-width:0;padding-left:10px}
+.ficha{flex:none;width:30px;height:30px;margin-left:-10px;border-radius:50%;border:2px solid #fff;background:#fff center/cover;display:grid;place-items:center;font-size:1rem;line-height:1}
+.ficha.nueva{animation:ficha .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes ficha{from{transform:translateY(-22px) scale(1.4)}}
+.ctl button.listo{font-size:0}
+.ctl button.listo::after{content:"✓";font-size:1.4rem}
+.vuela{position:fixed;z-index:60;width:72px;height:72px;border-radius:50%;border:3px solid #fff;background:#fff center/cover;display:grid;place-items:center;font-size:2.4rem;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){.ficha.nueva{animation:none}}
 </style>
 <script>
-/* Fotos de Open Food Facts (CC BY-SA) buscadas por código de barras */
 (function(){
-var EAN={"Aguardiente Antioqueño Azul Botella x 750ml": "7702162000558", "Aguardiente Antioqueño Azul 1/2 x 375ml": "7702162000541", "Aguardiente Antioqueño Rojo Botella x 750ml": "7702162000183", "Aguardiente Antioqueño Verde Botella x 750ml": "7702162000213", "Ron Viejo de Caldas 3 Años Botella": "7702162000077", "Ron Viejo de Caldas 5 Años Botella": "7702162000084", "Ron Viejo de Caldas 8 Años Botella": "7702162000121", "Ron Medellín Añejo 3 Años Botella": "7702010003014", "Ron Medellín 8 Años Botella": "7702011010028", "Ron La Hechicera x 700ml": "7709990357712", "Jack Daniel's Old No. 7 x 700ml": "82184090466", "Jameson Irish x 700ml": "5011007003234", "Black & White x 700ml": "5010103917490", "José Cuervo Reposado x 750ml": "7501035043513", "José Cuervo Silver x 750ml": "7501035043506", "El Jimador Reposado x 700ml": "7501035010003", "Olmeca Blanco x 700ml": "7501003395082", "Don Julio Reposado x 750ml": "7501100700185", "Patrón Silver x 700ml": "721733000011", "Gordon's London Dry x 700ml": "5010103916219", "Tanqueray London Dry x 700ml": "5010103912372", "Beefeater London Dry x 700ml": "5000329002595", "Bombay Sapphire x 700ml": "5010677714008", "Casillero del Diablo x 750ml": "7804320083693", "Diablo Dark Red x 750ml": "7804320753459", "JP Chenet Ice Blanc x 750ml": "3263280107758", "JP Chenet Ice Rosé x 750ml": "3263280115586", "Jägermeister x 700ml": "4067700015501", "Aperol x 750ml": "8002270014901", "Amaretto Disaronno x 750ml": "8001110016303", "Red Bull unidad": "90024439", "Águila lata 330 ml": "7702004009312", "Poker lata 330 ml": "7702004022420", "Club Colombia Dorada 330 ml": "7702004000357", "Budweiser lata 269 ml": "7702004014446", "Corona 330 ml": "7501064191414", "Heineken 330 ml": "8712000033335", "Absolut Blue": "7312040017034", "Smirnoff No. 21": "5000281021480"};
-var guardado=store("pc_fotos")||{},cola=[],ocupado=false;
-function poner(card,url){
-  var t=card.querySelector(".tile"),n=card.querySelector("h3").textContent;
-  if(!url||t.querySelector(".foto"))return;
-  var b=document.createElement("button"),i=new Image();
-  b.type="button";b.className="foto ean";b.style.background="#fff";i.alt=n;i.loading="lazy";
-  i.onerror=function(){b.remove()};i.src=url;b.appendChild(i);t.appendChild(b);
+var quieto=matchMedia("(prefers-reduced-motion:reduce)"),orden=[];
+$("#fq").insertAdjacentHTML("afterend",'<span id="fichas" aria-hidden="true"></span>');
+function tarjeta(k){return $('.card[data-item="'+k.split("|")[0].split(".").slice(0,2).join(".")+'"]')}
+function pintar(el,k){
+  var c=tarjeta(k),img=c&&c.querySelector(".tile img");
+  if(img&&img.complete&&img.naturalWidth)el.style.backgroundImage='url("'+img.src+'")';
+  else el.textContent=C[+k.split(".")[0]].e;
 }
-function siguiente(){
-  var x=cola.shift();if(!x){ocupado=false;return}
-  ocupado=true;
-  fetch("https://world.openfoodfacts.org/api/v2/product/"+x.c+".json?fields=image_front_url")
-   .then(function(r){if(r.status!==200&&r.status!==404)throw 0;return r.json()})
-   .then(function(d){var u=(d.product&&d.product.image_front_url)||"";guardado[x.c]=u;store("pc_fotos",guardado);poner(x.card,u)})
-   .catch(function(){})
-   .then(function(){setTimeout(siguiente,700)});
+function fichas(nueva){
+  orden=orden.filter(function(k){return cart[k]});
+  Object.keys(cart).forEach(function(k){if(orden.indexOf(k)<0)orden.push(k)});
+  var caja=$("#fichas");caja.innerHTML="";
+  orden.slice(-3).forEach(function(k){var s=document.createElement("span");s.className="ficha"+(k===nueva?" nueva":"");s.dataset.k=k;pintar(s,k);caja.appendChild(s)});
 }
-var ojo=new IntersectionObserver(function(es){es.forEach(function(e){
-  if(!e.isIntersecting)return;ojo.unobserve(e.target);
-  var c=EAN[e.target.querySelector("h3").textContent];if(!c)return;
-  if(c in guardado)return poner(e.target,guardado[c]);
-  cola.push({c:c,card:e.target});if(!ocupado)siguiente();
-})},{rootMargin:"300px"});
-document.querySelectorAll("main .card").forEach(function(c){ojo.observe(c)});
+function volar(k,desde){
+  var destino=$("#fi").classList.contains("open")?$("#fver"):$("#fab");
+  function llegar(){fichas(k);if(!quieto.matches&&destino.animate)destino.animate([{scale:"1"},{scale:"1.06"},{scale:"1"}],350)}
+  if(quieto.matches||!document.body.animate)return llegar();
+  var v=document.createElement("div");v.className="vuela";pintar(v,k);document.body.appendChild(v);
+  var x=desde.left+desde.width/2-36,y=desde.top+desde.height/2-36;
+  var fin=destino.id==="fab"?{left:innerWidth/2-36,top:innerHeight-84}:{left:destino.getBoundingClientRect().left+destino.offsetWidth/2-36,top:Math.min(destino.getBoundingClientRect().top-12,innerHeight-72)};
+  v.style.left=x+"px";v.style.top=y+"px";
+  var dx=fin.left-x,dy=fin.top-y;
+  v.animate([{transform:"none"},{transform:"translate("+dx*.5+"px,"+(dy*.5-90)+"px) scale(1.1)",offset:.45},{transform:"translate("+dx+"px,"+dy+"px) scale(.35)"}],{duration:750,easing:"cubic-bezier(.45,0,.55,1)"}).onfinish=function(){v.remove();llegar()};
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest('button[data-d="1"],#pka');if(!b||b.closest("#sheet"))return;
+  var antes={};for(var k in cart)antes[k]=cart[k];
+  var foto=b.closest(".card,.slide");foto=foto&&foto.querySelector(".tile,.big");
+  var desde=(foto||b).getBoundingClientRect();
+  if(desde.right<0||desde.left>innerWidth||desde.bottom<0||desde.top>innerHeight)desde=b.getBoundingClientRect();
+  setTimeout(function(){
+    var nueva=Object.keys(cart).filter(function(k){return cart[k]>(antes[k]||0)})[0];
+    if(!nueva)return;
+    orden=orden.filter(function(k){return k!==nueva});orden.push(nueva);
+    if(b.id!=="pka"){b.classList.add("listo");setTimeout(function(){b.classList.remove("listo")},900)}
+    volar(nueva,desde);
+  },0);
+},true);
+new MutationObserver(function(){setTimeout(function(){if(!$(".vuela"))fichas()},0)}).observe($("#fq"),{childList:true});
+fichas();
 })();
 </script>
-<p class="ley">Fotos de producto: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> y sus colaboradores, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</p>
-<p class="ley">Prohíbese el expendio de bebidas embriagantes a menores de edad.<br>El exceso de alcohol es perjudicial para la salud.</p>
+<style>.big{height:min(calc((min(100vw,520px) - 32px) * .75),44vh,max(140px,calc(100vh - 420px)))}</style>
+<!-- Animaciones al quitar, eliminar y vaciar -->
+<style>
+.menos{position:fixed;z-index:61;pointer-events:none;font-weight:800;color:#fff;background:#4c5b4f;border-radius:99px;padding:2px 9px;font-size:.85rem}
+#deshacer{position:fixed;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:62;display:flex;align-items:center;gap:12px;white-space:nowrap;background:var(--ink);color:var(--bg);padding:6px 8px 6px 16px;border-radius:99px;font-weight:700;font-size:.9rem}
+#deshacer button{min-height:40px;border:0;border-radius:99px;padding:0 16px;background:#7ab929;color:#10240f;font:800 .9rem "Nunito Sans",sans-serif;cursor:pointer}
+</style>
+<div id="deshacer" role="status" hidden><span>Pedido vaciado</span><button type="button">Deshacer</button></div>
+<script>
+(function(){
+var quieto=matchMedia("(prefers-reduced-motion:reduce)"),turno=0,copia=null,reloj;
+function anima(){return !quieto.matches&&!!document.body.animate}
+function num(t){return +t.replace(/\D/g,"")}
+function contar(el,a){
+  var b=num(el.textContent),mio=++turno,t0;if(a===b||!anima())return;
+  requestAnimationFrame(function paso(x){
+    if(mio!==turno)return;t0=t0||x;var u=Math.min((x-t0)/350,1);
+    el.textContent=fmt(Math.round(a+(b-a)*u));if(u<1)requestAnimationFrame(paso)});
+}
+function fantasma(el){
+  var r=el.getBoundingClientRect(),c=el.cloneNode(true);c.removeAttribute("id");
+  c.style.cssText+=";position:fixed;margin:0;z-index:61;pointer-events:none;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px";
+  return{el:c,r:r};
+}
+function salir(f,i){
+  document.body.appendChild(f.el);
+  f.el.animate([{transform:"none",opacity:1},{transform:"translateX(-60%)",opacity:0}],{duration:300,delay:i*50,easing:"ease-in",fill:"both"}).onfinish=function(){f.el.remove()};
+}
+document.addEventListener("click",function(e){
+  var vaciar=e.target.closest("#clr");
+  if(vaciar&&vaciar.classList.contains("arm")){
+    copia=Object.assign({},cart);
+    var fs=anima()?[].map.call($$("#lines .line"),fantasma):[];
+    setTimeout(function(){
+      fs.slice(0,8).forEach(salir);
+      $("#deshacer").hidden=false;clearTimeout(reloj);reloj=setTimeout(function(){$("#deshacer").hidden=true},6000);
+    },0);
+    return;
+  }
+  var b=e.target.closest('button[data-d="-1"]');if(!b)return;
+  var k=b.closest("[data-k]").dataset.k,antes=Object.assign({},cart),enCarrito=!!b.closest("#lines");
+  var total=num($(enCarrito?"#sub":"#ft").textContent),br=b.getBoundingClientRect();
+  var lineas=[].map.call($$("#lines .line"),function(l){return{k:l.querySelector(".ctl").dataset.k,f:fantasma(l)}});
+  var fichas={};[].forEach.call($$("#fichas .ficha"),function(s){fichas[s.dataset.k]=fantasma(s)});
+  setTimeout(function(){
+    var q=Object.keys(antes).filter(function(x){return (cart[x]||0)<antes[x]})[0];if(!q)return;
+    contar($(enCarrito?"#sub":"#ft"),total);
+    if(!anima())return;
+    var m=document.createElement("span");m.className="menos";m.textContent="−1";m.style.left=br.left+6+"px";m.style.top=br.top-8+"px";document.body.appendChild(m);
+    m.animate([{opacity:1},{opacity:0,transform:"translateY(-24px)"}],450).onfinish=function(){m.remove()};
+    if(cart[q])return;
+    if(enCarrito){
+      lineas.forEach(function(l){
+        if(l.k===q)return salir(l.f,0);
+        var n=$('#lines .ctl[data-k="'+l.k.replace(/"/g,'\\"')+'"]');if(!n)return;
+        n=n.parentNode;var dy=l.f.r.top-n.getBoundingClientRect().top;
+        if(dy)n.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],300);
+      });
+    }else if(fichas[q]){
+      var f=fichas[q];document.body.appendChild(f.el);
+      f.el.animate([{transform:"none",opacity:1},{transform:"translate("+(br.left-f.r.left)+"px,"+(br.top-f.r.top)+"px) scale(.6)",opacity:0}],{duration:450,easing:"ease-in-out"}).onfinish=function(){f.el.remove()};
+    }
+  },0);
+},true);
+$("#deshacer button").onclick=function(){
+  for(var k in copia)cart[k]=Math.max(cart[k]||0,copia[k]);
+  copia=null;$("#deshacer").hidden=true;render();
+};
+})();
+</script>
+<!-- Formulario con límites, avisos por campo y celebración -->
+<style>
+.av{display:flex;justify-content:space-between;gap:8px;min-height:1.3em;margin-top:3px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.av b{color:#c93b2b}.av span{margin-left:auto;white-space:nowrap}
+@media (prefers-color-scheme:dark){.av b{color:#ff8a7a}}
+#v2 .malo{border-color:#c93b2b!important;outline:1px solid #c93b2b}
+#v2 .fe:not(#er){display:none}
+.brindis{position:absolute;line-height:1;pointer-events:none}
+</style>
+<script>
+(function(){
+var quieto=matchMedia("(prefers-reduced-motion:reduce)");
+var texto=/[^\p{L}\p{N} .,;:#\-()\/¿?¡!°\n]/gu;
+var R={
+ n:{max:40,quita:/[^\p{L} '.\-]/gu,aviso:"Solo letras y espacios",falta:"Escribe tu nombre (mínimo 3 letras)",ok:function(v){return v.replace(/[^\p{L}]/gu,"").length>=3}},
+ p:{max:10,quita:/\D/g,aviso:"Solo números",falta:"El celular tiene 10 dígitos y empieza por 3",ok:function(v){return /^3\d{9}$/.test(v)}},
+ a:{max:80,quita:texto,aviso:"Ese símbolo no se permite",falta:"Escribe la dirección completa",ok:function(v){return v.trim().length>=8&&/\d/.test(v)}},
+ r:{max:80,quita:texto,aviso:"Ese símbolo no se permite"},
+ o:{max:150,quita:texto,aviso:"Ese símbolo no se permite"}
+};
+function decir(id,m){
+  var r=R[id],el=$("#"+id),av=$("#av-"+id);
+  av.innerHTML="<b></b><span></span>";av.firstChild.textContent=m||"";
+  av.lastChild.textContent=el.value.length+"/"+r.max+(el.value.length>=r.max&&id!=="p"?" · límite":"");
+}
+function limpiar(id){
+  var r=R[id],el=$("#"+id),v=el.value,pos=el.selectionStart;
+  if(id==="p"){var d=v.replace(/\D/g,"");if(d.length>10&&d.indexOf("57")===0)d=d.slice(2)}
+  var n=v.replace(r.quita,"");if(id==="p"&&d!==undefined)n=d;
+  var quitado=n.length<v.length;n=n.slice(0,r.max);
+  if(n!==v){el.value=n;try{var q=Math.max(0,pos-(v.length-n.length));el.setSelectionRange(q,q)}catch(e){}}
+  return quitado;
+}
+Object.keys(R).forEach(function(id){
+  var el=$("#"+id);
+  el.maxLength=id==="p"?16:R[id].max;
+  el.insertAdjacentHTML("afterend",'<div class="av" id="av-'+id+'" aria-live="polite"></div>');
+  limpiar(id);decir(id);
+  el.addEventListener("input",function(){var q=limpiar(id);el.classList.remove("malo");el.removeAttribute("aria-invalid");decir(id,q?R[id].aviso:"")});
+});
+$("#ok").addEventListener("change",function(){$("#er").textContent=""});
+function temblar(el){
+  el.scrollIntoView({block:"center",behavior:quieto.matches?"auto":"smooth"});
+  if(!quieto.matches&&el.animate)el.animate([0,-8,8,-6,6,0].map(function(x){return{transform:"translateX("+x+"px)"}}),400);
+}
+document.addEventListener("submit",function(e){
+  if(e.target.id!=="v2")return;
+  var dom=$("input[name=t]:checked").value==="Domicilio",mal=null;
+  ["n","p","a"].forEach(function(id){
+    if(id==="a"&&!dom)return;
+    var el=$("#"+id);if(R[id].ok(el.value))return;
+    el.classList.add("malo");el.setAttribute("aria-invalid","true");decir(id,R[id].falta);mal=mal||el;
+  });
+  if(!mal&&!$("#ok").checked){mal=$("#ok").parentNode;$("#er").textContent="Acepta el tratamiento de datos para continuar."}
+  if(!mal)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  temblar(mal);if(mal.focus)mal.focus({preventScroll:true});
+},true);
+function llover(){
+  if(quieto.matches||!document.body.animate||$("#v3").hidden)return;
+  var hoja=$("#sheet"),panel=hoja.querySelector(".panel");
+  if(!hoja.classList.contains("open"))return;
+  var F=["🍺","🍻","🥨","🥜","🧊","🎉","🥂"],C=["#ffd23f","#e8a317","#fbf6e9"],W=innerWidth,base=innerHeight-panel.offsetHeight;
+  for(var i=0;i<36;i++){
+    var izq=i%2===0,punto=i%3===2,s=document.createElement("span");s.className="brindis";s.setAttribute("aria-hidden","true");
+    s.style.top=base+"px";s.style.left=(izq?-20:W-24)+"px";
+    if(punto){s.style.width=s.style.height="9px";s.style.borderRadius="2px";s.style.background=C[(i/3|0)%3]}
+    else{s.textContent=F[i%F.length];s.style.fontSize=[24,34,46][i%4%3]+"px"}
+    hoja.insertBefore(s,panel);
+    var dx=(izq?1:-1)*(30+Math.random()*Math.min(W,520)*.75),alto=-base*(.35+Math.random()*.5),g=Math.random()*360-180;
+    s.animate([{transform:"none",opacity:1,easing:"cubic-bezier(.2,.7,.4,1)"},{transform:"translate("+dx*.65+"px,"+alto+"px) rotate("+g+"deg)",offset:.4,opacity:1,easing:"cubic-bezier(.5,0,.8,.6)"},{transform:"translate("+dx*.92+"px,0px) rotate("+g*2+"deg)",opacity:1,offset:.82},{transform:"translate("+dx+"px,120px) rotate("+g*2.5+"deg)",opacity:0}],{duration:2000+Math.random()*700,delay:(i%6)*40,fill:"both"}).onfinish=function(){this.effect.target.remove()};
+  }
+}
+new MutationObserver(function(){
+  if($("#v3").hidden)return;
+  setTimeout(function(){
+    if(!document.hidden)return llover();
+    document.addEventListener("visibilitychange",function v(){if(!document.hidden){document.removeEventListener("visibilitychange",v);llover()}});
+  },600);
+}).observe($("#v3"),{attributes:true,attributeFilter:["hidden"]});
+})();
+</script>
+<!-- Movimiento en fotos, tarjetas y carrusel -->
+<style>
+.card .tile img,.card .tile span{transition:scale .5s cubic-bezier(.22,1,.36,1)}
+.card .tile span{display:inline-block}
+.card.centro .tile img,.card.centro .tile span{scale:1.1}
+@media (hover:hover){.card:hover .tile img,.card:hover .tile span{scale:1.14}}
+.big>img{will-change:transform}
+@media (prefers-reduced-motion:reduce){.card .tile img,.card .tile span{scale:1!important;transition:none}}
+</style>
+<script>
+(function(){
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+var cards=[].slice.call($$("#menu .card")),centro,pend=false,tr=$("#track"),pend2=false;
+[].forEach.call($$("#menu .tile"),function(t){if(!t.children.length)t.innerHTML="<span>"+t.textContent+"</span>"});
+function medir(){
+  pend=false;var mitad=innerHeight/2,mejor=null,min=1e9;
+  cards.forEach(function(c){
+    if(c.hidden||c.parentNode.hidden)return;
+    var r=c.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-mitad);
+    if(d<min&&r.bottom>0&&r.top<innerHeight){min=d;mejor=c}
+  });
+  if(mejor!==centro){if(centro)centro.classList.remove("centro");if(mejor)mejor.classList.add("centro");centro=mejor}
+}
+addEventListener("scroll",function(){if(!pend){pend=true;requestAnimationFrame(medir)}},{passive:true});
+$("#q").addEventListener("input",function(){setTimeout(medir,0)});
+medir();
+if("IntersectionObserver" in window&&document.body.animate){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;io.unobserve(e.target);
+    e.target.animate([{opacity:0,translate:"0 26px"},{opacity:1,translate:"0 0"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});
+  })},{threshold:.1});
+  cards.forEach(function(c){if(c.getBoundingClientRect().top>innerHeight)io.observe(c)});
+}
+function carrusel(){
+  pend2=false;var w=tr.clientWidth;if(!w)return;
+  [].forEach.call(tr.children,function(s,i){
+    var d=i-tr.scrollLeft/w,a=Math.min(Math.abs(d),1);
+    var foto=s.querySelector(".big");if(!foto)return;
+    foto.style.transform="scale("+(1-a*.18)+") rotate("+(Math.max(-1,Math.min(d,1))*3)+"deg)";
+    foto.style.opacity=1-a*.55;
+    [].forEach.call(s.children,function(x){if(x!==foto){x.style.transform="translateX("+d*50+"px)";x.style.opacity=1-a}});
+  });
+}
+function pedir(){if(!pend2){pend2=true;requestAnimationFrame(carrusel)}}
+tr.addEventListener("scroll",pedir,{passive:true});
+new MutationObserver(pedir).observe(tr,{childList:true});
+})();
+</script>
+<script>
+(function(){
+var VOTACION=false; // ponlo en true durante la semana 3
+var P=[["Mesa para dos","Club Colombia Dorada 330 ml",2,"mesa-dos.jpeg"],["Mesa para cuatro","Poker lata 330 ml",4,"mesa-cuatro.jpeg"],["Para toda la mesa","Sixpack Águila",1,"mesa-compartir.jpeg"],["La silla del que conduce","Coca-Cola 400ml unidad",1,"mesa-conduce.jpeg"]];
+var lista=[],datos=[],SEMANA=7*864e5,URL_PAG="https://qubitidsoluciones-star.github.io/Punto-cervecero/";
+function clave(n){for(var k in L)if(L[k].n===n)return k}
+function quieto(){return matchMedia("(prefers-reduced-motion:reduce)").matches}
+function marcaOk(b,texto){b.textContent="✓ Agregado";if(!quieto()&&b.animate)b.animate([{scale:"1"},{scale:"1.07"},{scale:"1"}],350);setTimeout(function(){b.textContent=texto},1200)}
+function volar(caja,destino,fin){
+  if(quieto()||!document.body.animate){if(fin)fin();return}
+  var r=caja.getBoundingClientRect(),img=caja.querySelector("img"),v=document.createElement("div");v.className="vuela";
+  if(img&&img.complete&&img.naturalWidth)v.style.backgroundImage='url("'+img.src+'")';else v.textContent="🍺";
+  var x=r.left+r.width/2-36,y=r.top+r.height/2-36;v.style.left=x+"px";v.style.top=y+"px";document.body.appendChild(v);
+  var d=destino.getBoundingClientRect(),enBarra=destino.id==="fab";
+  var dx=(enBarra?innerWidth/2:d.left+d.width/2)-36-x,dy=(enBarra?innerHeight-84:Math.min(d.top-12,innerHeight-72))-y;
+  v.animate([{transform:"none"},{transform:"translate("+dx*.5+"px,"+(dy*.5-90)+"px) scale(1.1)",offset:.45},{transform:"translate("+dx+"px,"+dy+"px) scale(.35)"}],{duration:750,easing:"cubic-bezier(.45,0,.55,1)"}).onfinish=function(){
+    v.remove();destino.animate([{scale:"1"},{scale:"1.06"},{scale:"1"}],350);$("#fq").textContent=$("#fq").textContent;if(fin)fin()};
+}
+function agregar(k,q){cart[k]=Math.min((cart[k]||0)+q,MAX);var m=marcas();m[k]=q;store("pc_pausa",m);render()}
+// Combos agregados desde la campaña: {clave: cantidad mínima}
+function marcas(){var m=store("pc_pausa");return m&&typeof m==="object"?m:{}}
+function hayPausa(){var m=marcas();return Object.keys(m).some(function(k){return (cart[k]||0)>=m[k]})}
+// Invitados: quien entra por el enlace compartido queda marcado 7 días
+if(/[?&]inv=1/.test(location.search))store("pc_inv",Date.now());
+function invitado(){var t=store("pc_inv");return !!t&&Date.now()-t<SEMANA}
+P.forEach(function(p){
+  var k=clave(p[1]);if(!k||OFF.indexOf(p[1])>-1)return;
+  var d=document.createElement("div");d.className="pc";
+  d.innerHTML='<div class="pf cuad"><span aria-hidden="true">🍺</span><img src="'+p[3]+'" alt="'+p[0]+'" loading="lazy" onerror="this.remove()"></div><strong>'+p[0]+'</strong><small>'+p[2]+' × '+p[1]+'</small><b>'+fmt(L[k].p*p[2])+'</b><button type="button" class="btn">Agregar</button>';
+  var bt=d.querySelector("button");bt.onclick=function(){if(bt.disabled)return;bt.disabled=true;agregar(k,p[2]);marcaOk(bt,"Agregar");beep(600);volar(d.querySelector(".pf"),$("#fab"),function(){bt.disabled=false;show(1);abrirHoja()})};
+  d.onclick=function(e){if(!e.target.closest("button"))abrirCombos(lista.indexOf(d))};
+  lista.push(d);datos.push({p:p,k:k});
+  $("#pcombos").appendChild(d)});
+
+// Entrada de las tarjetas de combos
+if("IntersectionObserver" in window&&!quieto()&&document.body.animate){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;io.unobserve(e.target);
+    e.target.animate([{opacity:0,translate:"0 26px"},{opacity:1,translate:"0 0"}],{duration:420,delay:lista.indexOf(e.target)*90,fill:"backwards",easing:"cubic-bezier(.22,1,.36,1)"});
+  })},{threshold:.15});
+  lista.forEach(function(d){io.observe(d)});
+}
+
+// Carrusel de combos
+var pfi=$("#pfi"),ptr=$("#ptr");
+function ppos(){return Math.round(ptr.scrollLeft/(ptr.clientWidth||1))}
+function ir(i,suave){ptr.scrollTo({left:i*ptr.clientWidth,behavior:suave?"smooth":"instant"})}
+function pinta(){
+  var w=ptr.clientWidth;if(!w)return;var n=ppos();
+  $("#pnum").textContent=(n+1)+" de "+datos.length;
+  [].forEach.call($("#ptabs").children,function(b,i){b.setAttribute("aria-current",i===n)});
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  [].forEach.call(ptr.children,function(s,i){var a=Math.min(Math.abs(i-ptr.scrollLeft/w),1),f=s.querySelector(".big");var d=Math.max(-1,Math.min(i-ptr.scrollLeft/w,1));f.style.transform="scale("+(1-a*.18)+") rotate("+d*3+"deg)";[].forEach.call(s.children,function(x){if(x!==f){x.style.transform="translateX("+d*50+"px)";x.style.opacity=1-a}});f.style.opacity=1-a*.55});
+}
+datos.forEach(function(x,i){
+  var p=x.p,desc=$('.card[data-item="'+x.k.split(".").slice(0,2).join(".")+'"] .info p');
+  var s=document.createElement("div");s.className="slide";
+  s.innerHTML='<div class="big"><span aria-hidden="true">🍺</span><img src="'+p[3]+'" alt="'+p[0]+'" loading="lazy" onerror="this.remove()"></div><h3>'+p[0]+'</h3><p><b>'+p[2]+' × '+p[1]+'</b></p><p>'+(desc?desc.textContent:"")+'</p><div class="row"><b>'+fmt(L[x.k].p*p[2])+'</b></div><button type="button" class="btn">Agregar combo</button>';
+  var b=s.querySelector("button");
+  b.onclick=function(){agregar(x.k,p[2]);toast("Agregado ✓ "+p[0]);beep(600);marcaOk(b,"Agregar combo");volar(s.querySelector(".big"),$("#pver"))};
+  ptr.appendChild(s);
+  var t=document.createElement("button");t.type="button";t.textContent=p[0];t.onclick=function(){ir(i,true)};$("#ptabs").appendChild(t)});
+function abrirCombos(i){pfi.classList.add("open");document.body.classList.add("lock");ir(i);pinta()}
+function cerrarCombos(){pfi.classList.remove("open");document.body.classList.remove("lock")}
+ptr.addEventListener("scroll",pinta,{passive:true});
+$("#pprev").onclick=function(){ir(ppos()-1,true)};$("#pnext").onclick=function(){ir(ppos()+1,true)};
+$("#px").onclick=cerrarCombos;pfi.onclick=function(e){if(e.target===pfi)cerrarCombos()};
+$("#pver").onclick=function(){cerrarCombos();show(1);abrirHoja()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&pfi.classList.contains("open"))cerrarCombos()});
+$("#pinvita").href="https://wa.me/?text="+encodeURIComponent("Te guardé una silla en la mesa de las 7 🍻 ¿Vienes? Punto Cervecero: "+URL_PAG+"?inv=1");
+if(VOTACION){$("#pvota").hidden=false;["Cerveza artesanal","Michelada"].forEach(function(f){
+  $(".pvoto").insertAdjacentHTML("beforeend",'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent("MESA: mi voto es "+f)+'">'+f+'</a>')})}
+
+// Al enviar: marcas en la nota y memoria del pedido
+document.addEventListener("submit",function(e){
+  if(e.target.id!=="v2")return;
+  var o=$("#o"),antes=o.value,pedido=Object.assign({},cart),nombre=$("#n").value.trim();
+  var hay=hayPausa()?marcas():null,etiquetas=(hay?"MESA. ":"")+(invitado()?"INVITADO. ":"");
+  o.value=(etiquetas+antes).trim();
+  setTimeout(function(){
+    o.value=antes;
+    if(Object.keys(cart).length||!Object.keys(pedido).length)return; // no se envió
+    store("pc_prev",{c:pedido,n:nombre,m:hay});store("pc_pausa",{});store("pc_inv",0);
+  },0)},true);
+new MutationObserver(function(){if(!Object.keys(cart).length&&$("#v3").hidden)store("pc_pausa",{})}).observe($("#fq"),{childList:true});
+
+// Franja de bienvenida para quien ya envió un pedido desde este celular
+var prev=store("pc_prev"),visto;
+try{visto=sessionStorage.getItem("pc_hola")}catch(e){}
+if(!prev||!prev.c||!prev.n||visto)return;
+var ks=Object.keys(prev.c).filter(function(k){return L[k]&&OFF.indexOf(L[k].n)<0});
+if(!ks.length)return;
+var total=ks.reduce(function(t,k){return t+L[k].p*prev.c[k]},0);
+var h=document.createElement("aside");h.id="hola";h.setAttribute("aria-label","Bienvenida");
+h.innerHTML='<button type="button" id="hx" aria-label="Cerrar">✕</button><strong></strong><p></p><div id="hf"></div><button type="button" class="btn" id="hr">Repetir pedido · '+fmt(total)+'</button><button type="button" id="hno"></button>';
+var nom=prev.n.split(" ")[0];
+h.querySelector("strong").textContent="¡Hola de nuevo, "+nom+"! 🍻";
+h.querySelector("p").textContent="La última vez pediste: "+ks.map(function(k){return prev.c[k]+" × "+L[k].n}).join(", ");
+h.querySelector("#hno").textContent="No soy "+nom;
+ks.slice(0,4).forEach(function(k,i){
+  var img=$('.card[data-item="'+k.split(".").slice(0,2).join(".")+'"] .tile img');if(!img)return;
+  var f=new Image();f.alt="";f.onerror=function(){f.remove()};f.src=img.src;f.style.animationDelay=(.2+i*.15)+"s";h.querySelector("#hf").appendChild(f)});
+$("#pausa").insertAdjacentElement("beforebegin",h);
+function quitar(){h.remove();try{sessionStorage.setItem("pc_hola","1")}catch(e){}}
+h.querySelector("#hx").onclick=quitar;
+h.querySelector("#hr").onclick=function(){
+  ks.forEach(function(k){cart[k]=Math.min(Math.max(cart[k]||0,prev.c[k]),MAX)});if(prev.m)store("pc_pausa",prev.m);quitar();render();show(1);abrirHoja()};
+h.querySelector("#hno").onclick=function(){
+  ["cust","last","cart","prev","pausa","inv"].forEach(function(k){try{localStorage.removeItem("pc_"+k)}catch(e){}});location.reload()};
+})();
+</script>
+<style>
+#hola{position:relative;max-width:688px;margin:16px 16px 0;padding:14px;text-align:center;background:var(--soft);border:1.5px solid var(--sage);border-radius:20px;animation:hola .5s cubic-bezier(.34,1.4,.64,1)}
+@media (min-width:720px){#hola{margin-left:auto;margin-right:auto}}
+#hola strong{display:block;font:800 1.25rem Fraunces,Georgia,serif;color:var(--sage);padding:0 36px}
+#hola p{margin:4px 0 8px;font-size:.9rem;color:var(--muted)}
+#hf{display:flex;justify-content:center;gap:8px}
+#hf img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #fff;animation:hola .45s cubic-bezier(.34,1.56,.64,1) backwards}
+#hx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:var(--sage);font-size:1.1rem;cursor:pointer}
+#hno{border:0;background:none;color:var(--muted);text-decoration:underline;font:700 .82rem "Nunito Sans",sans-serif;padding:10px;cursor:pointer}
+@keyframes hola{from{opacity:0;transform:translateY(-14px) scale(.92)}}
+@media (prefers-reduced-motion:reduce){#hola,#hf img{animation:none}}
+</style>
+<!-- Estilos del carrusel de combos -->
+<style>
+.pc{cursor:pointer;transition:scale .15s}
+.pc:active:not(:has(.btn:active)){scale:.97}
+.pc .pf img{transition:scale .5s cubic-bezier(.22,1,.36,1)}
+.pc:active .pf img{scale:1.1}
+@media (hover:hover){.pc:hover .pf img{scale:1.1}}
+@media (prefers-reduced-motion:reduce){.pc,.pc .pf img{transition:none}}
+#pfi{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center;background:rgba(16,28,22,.7);opacity:0;visibility:hidden;transition:opacity .36s,visibility .36s}
+#pfi.open{opacity:1;visibility:visible}
+#pfi .fbox{transform:translateY(100%)}
+#pfi.open .fbox{transform:none}
+#ptabs{display:flex;gap:6px;padding:0 16px 10px}
+#ptabs button{flex:1;min-height:44px;border:1.5px solid var(--sage);border-radius:14px;background:var(--card);color:var(--sage);font:800 .8rem "Nunito Sans",sans-serif;cursor:pointer;padding:4px}
+#ptabs button[aria-current="true"]{background:var(--sage);color:var(--sagefg)}
+#ptr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#ptr::-webkit-scrollbar{display:none}
+#ptr .big{height:clamp(140px,calc(100vh - 500px),320px)}
+#ptr .big img{object-fit:contain}
+</style>
+<!-- Total con domicilio en el carrito y precio por persona -->
+<style>
+#entrega{display:flex;gap:8px;margin:12px 0 4px}
+#entrega button{flex:1;min-height:44px;border:1.5px solid var(--sage);border-radius:14px;background:var(--card);color:var(--sage);font:800 .92rem "Nunito Sans",sans-serif;cursor:pointer}
+#entrega button[aria-pressed="true"]{background:var(--sage);color:var(--sagefg)}
+#resumen .line{font-weight:600}
+#sub,#ft,#resumen,#res,.pc b{font-variant-numeric:tabular-nums}
+.porp{color:var(--muted);font-weight:800;font-size:.84rem}
+</style>
+<script>
+(function(){
+var sub=$("#sub").parentNode,nota=$("#v1>.note");
+if(nota)nota.hidden=true;
+sub.insertAdjacentHTML("afterend",'<div id="entrega" role="group" aria-label="Forma de entrega"><button type="button" data-t="Domicilio">Domicilio</button><button type="button" data-t="Recoger en el local">Recoger</button></div><div id="resumen" aria-live="polite"></div>');
+function pinta(){
+  var dom=isDom(),t=sum(),d=dom&&t?DOM:0;
+  [].forEach.call($("#entrega").children,function(b){b.setAttribute("aria-pressed",(b.dataset.t==="Domicilio")===dom)});
+  $("#resumen").innerHTML='<div class="line"><span>Domicilio</span><span>'+(dom?(d?fmt(d):"Por confirmar"):"Sin costo")+'</span></div><div class="tot"><span>Total</span><span>'+fmt(t+d)+'</span></div>';
+}
+$("#entrega").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  $$("input[name=t]").forEach(function(r){r.checked=r.value===b.dataset.t});
+  res();pinta();
+};
+$$("input[name=t]").forEach(function(r){r.addEventListener("change",pinta)});
+new MutationObserver(pinta).observe($("#lines"),{childList:true});
+pinta();
+
+// Precio por persona, calculado con los precios actuales
+var minimo=Infinity;
+function porPersona(donde,texto,precio){
+  var m=texto&&texto.textContent.match(/^(\d+) ×/),n=m?+m[1]:0;
+  if(n<2)return;
+  var v=Math.round(+precio.textContent.replace(/\D/g,"")/n);minimo=Math.min(minimo,v);
+  precio.insertAdjacentHTML("afterend",' <span class="porp">'+fmt(v)+' por persona</span>');
+}
+$$("#pcombos .pc").forEach(function(c){porPersona(c,c.querySelector("small"),c.querySelector("b"))});
+$$("#ptr .slide").forEach(function(s){porPersona(s,s.querySelector("p b"),s.querySelector(".row b"))});
+if(minimo<Infinity)$("#pcombos").insertAdjacentHTML("beforebegin",'<p><b>La mesa arranca desde '+fmt(minimo)+' cada uno</b></p>');
+})();
+</script>
+<!-- Historia plegada, combo ancho y portada más corta -->
+<style>
+#pausa .pf.ancha{aspect-ratio:2/1}
+#pcombos .pc:last-child:nth-child(odd){grid-column:1/-1}
+#pcombos .pc:last-child:nth-child(odd) .pf{aspect-ratio:2/1}
+#historia{margin:14px 0 0;padding:0 16px;border:1.5px solid var(--line);border-radius:20px;background:var(--soft)}
+#historia summary{padding:14px 0;font-weight:800;color:var(--sage);cursor:pointer}
+#historia h3{font:800 1.3rem Fraunces,Georgia,serif;color:var(--sage)}
+</style>
+<script>
+document.querySelector("#pcombos").insertAdjacentHTML("afterend",'<details id="historia"><summary>Son las 7. ¿A quién le guardas la silla?</summary><h3>La silla guardada</h3><p>A las 7 se baja la reja, se apaga el computador,<br>se parquea la moto.<br>El día ya pasó, pero todavía no se ha contado.</p><p>Alguien llega primero, pide una mesa<br>y pone la chaqueta en la silla de al lado.</p><p>Esa silla no está ocupada: está esperando.<br>Al amigo que dijo «otro día».<br>Al hermano con el que hace rato no hablas.<br>Al vecino que solo saludas de lejos.</p><p>La cerveza es la excusa.<br>Lo que se guarda es el puesto.</p><p><b>Toma con calma, come algo y vuelve a casa bien.<br>En cada mesa, alguien conduce y no toma.</b></p></details>');
+</script>
+<style>
+/* Paleta Punto Cervecero */
+:root{--bg:#fbf6e9;--nav:#f4ead0;--card:#fff;--ink:#221d17;--muted:#5d5447;--sage:#5a3810;--soft:#fbeec4;--sagefg:#fff;--line:#e4d5ab}
+@media (prefers-color-scheme:dark){:root{--bg:#14110d;--nav:#1d1913;--card:#242019;--ink:#f8f1e0;--muted:#c4baa5;--sage:#f0b429;--soft:rgba(240,180,41,.14);--sagefg:#1a1408;--line:#423a2a}}
+.hero{background:linear-gradient(165deg,#2b2318,#14110d);border-bottom:6px solid #e8a317}
+h1{color:#e8a317}h1 span{color:#fbf6e9}
+.badge{background:#fbf6e9;color:#221d17}
+.acts a,.acts button{border-color:#e8a317}
+#fab{background:#e8a317;color:#1a1408}
+#edad{position:fixed;inset:0;z-index:99;background:#14110d;color:#fbf6e9;display:grid;place-content:center;text-align:center;padding:24px;gap:10px}
+#edad button{min-height:48px;padding:0 24px;border-radius:14px;border:2px solid #e8a317;background:#e8a317;color:#1a1408;font:800 1rem sans-serif;cursor:pointer}
+#edad a{color:#fbf6e9}
+.ley{text-align:center;font-size:.8rem;color:var(--muted);padding:16px}
+</style>
+<style id="verde">:root,:root:root{color-scheme:dark;--oro:#E8B954;--tit:#FFD685;--bg:#051710;--nav:#051710;--card:#11231B;--ink:#D2E8DB;--muted:#B5CCC0;--sage:var(--oro);--sagefg:#402D00;--soft:#1C2E26;--line:#4E4636}
+.hero{background:linear-gradient(165deg,#11231B,#0D1F18);border-bottom:1.5px solid rgba(232,185,84,.45)}h1{color:var(--tit)}h1 span{color:#F4EFE0}h2,.slide h3,#pausa h2,#historia h3{color:var(--tit)}
+.badge{background:rgba(210,232,219,.1);border:1px solid rgba(210,232,219,.22);color:#D2E8DB}.acts a,.acts button{color:#D2E8DB;background:#1C2E26;border-color:var(--line)}
+input[type=search],input[type=text],input[type=tel],textarea{background:#1C2E26;border-color:#6F8A7B}::placeholder{color:#9FB3A6;opacity:1}
+.btn.alt,nav button,.fbar button{background:#1C2E26;color:#D2E8DB;border-color:var(--line)}nav button.on,#entrega [aria-pressed=true]{background:var(--oro);color:#402D00;border-color:var(--oro)}
+.ctl button[data-d="-1"]{background:#1C2E26;color:#D2E8DB;border-color:#6F8A7B}
+#fab{background:var(--oro);color:#402D00}.panel{border-top:1.5px solid var(--line)}
+.btn.red{color:#FFB3B0;border-color:rgba(255,179,176,.35);background:rgba(255,179,176,.08)}.btn.red.arm{background:#FFB3B0;color:#3B0A0A}
+#edad{background:#051710;color:#D2E8DB}#edad button{background:var(--oro);border-color:var(--oro);color:#402D00}#edad a{color:#D2E8DB}input[type=radio],input[type=checkbox]{accent-color:var(--oro)}</style>
 </body>
 </html>
