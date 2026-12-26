@@ -1059,5 +1059,68 @@ cards.forEach(function(c){
 });
 })();
 </script>
+<!-- Portada compacta y barra única con ☰ y flecha -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;text-align:left;padding:14px 16px 16px;border-radius:0 0 24px 24px}
+.hero>*{grid-column:1/-1}
+.hero .fr1{display:none}
+.hero .badge{grid-area:1/1/2/2;justify-self:start;margin:0;font-size:.74rem;padding:4px 10px}
+.hero .acts{grid-area:1/2/2/3;margin:0;gap:6px;flex-wrap:nowrap}
+.hero .acts button{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.1rem;overflow:hidden}
+.hero h1{font-size:2rem;margin-top:8px}
+.hero p{margin:3px 0 0;font-size:.86rem}
+#barra{position:sticky;top:env(safe-area-inset-top,0px);z-index:12;background:var(--nav);border-bottom:1px solid var(--line);padding-top:8px}
+#barra .sb{margin:0 auto}#barra .sb input{padding:10px 16px}
+#barra #nw{position:static;margin:0;border:0}
+#fila{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;align-items:center}
+#fila::-webkit-scrollbar{display:none}
+#fila #chips{flex:none;overflow:visible;padding:8px}
+#fila #antojos{flex:none;overflow:visible;margin:0;padding:0 16px 0 0;max-width:none}
+#barra #todas{display:block!important}
+#barra #mas{display:block!important}#barra #mas.fin{display:none!important}
+html{scroll-padding-top:128px}
+</style>
+<script>
+(function(){
+var hero=$(".hero"),ant=$("#antojos"),nw=$("#nw"),chips=$("#chips"),mas=$("#mas"),todas=$("#todas");
+// Botones de la portada como iconos
+$$(".hero .acts button").forEach(function(b){
+  function icono(){var t=b.textContent;if(t.indexOf(" ")<0)return;var n=t.slice(t.indexOf(" ")+1);
+    if(b.id==="snd")n=t.indexOf("🔊")===0?"Apagar sonido":"Activar sonido";
+    b.setAttribute("aria-label",n);b.title=n;b.textContent=t.split(" ")[0]}
+  new MutationObserver(icono).observe(b,{childList:true});icono();
+});
+// Barra única: buscador, secciones y filtros
+var barra=document.createElement("div");barra.id="barra";hero.insertAdjacentElement("afterend",barra);
+barra.appendChild($(".sb"));barra.appendChild(nw);barra.insertAdjacentElement("afterend",$("#rcv"));
+var fila=document.createElement("div");fila.id="fila";nw.insertBefore(fila,chips);fila.appendChild(chips);fila.appendChild(ant);
+// Flecha: avanza la barra y se oculta al llegar al final
+function flecha(){mas.classList.toggle("fin",fila.scrollLeft+fila.clientWidth>=fila.scrollWidth-4)}
+mas.onclick=function(){fila.scrollBy({left:fila.clientWidth*.7,behavior:"smooth"})};
+fila.addEventListener("scroll",flecha,{passive:true});addEventListener("resize",flecha);flecha();
+if(document.fonts)document.fonts.ready.then(flecha);
+fila.addEventListener("wheel",function(e){
+  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();fila.scrollLeft+=e.deltaY},{passive:false});
+var actual;addEventListener("scroll",function(){var on=chips.querySelector(".on");if(!on||on===actual)return;actual=on;
+  fila.scrollTo({left:on.offsetLeft-chips.offsetLeft-40,behavior:"smooth"})},{passive:true});
+// El menú ☰ reúne secciones y filtros
+todas.addEventListener("click",function(){
+  $("#secs h2").textContent="Menú";
+  $("#slist").insertAdjacentHTML("afterbegin",[].map.call(ant.children,function(b){return '<button type="button" class="btn'+(b.getAttribute("aria-pressed")==="true"?"":" alt")+'" data-fm="'+b.dataset.f+'">'+b.textContent+'</button>'}).join("")+'<h2>Secciones</h2>');
+});
+$("#secs").addEventListener("click",function(e){var b=e.target.closest("[data-fm]");if(!b)return;
+  $("#scerrar").click();ant.querySelector('[data-f="'+b.dataset.fm+'"]').click()});
+// Al buscar o filtrar, la campaña se guarda para que se vean los resultados
+function campana(){
+  var v=!!$("#q").value.trim()||!!ant.querySelector('[aria-pressed="true"]');
+  $("#pausa").hidden=v;var h=$("#hola");if(h)h.hidden=v}
+$("#q").addEventListener("input",campana);
+ant.addEventListener("click",function(){campana();if(scrollY>barra.offsetTop)scrollTo({top:barra.offsetTop,behavior:"instant"})});
+// Deshacer conserva la marca MESA
+var marca;document.addEventListener("click",function(e){
+  var c=e.target.closest("#clr");if(c&&c.classList.contains("arm"))marca=store("pc_pausa");
+  if(e.target.closest("#deshacer button")&&marca)store("pc_pausa",marca)},true);
+})();
+</script>
 </body>
 </html>
