@@ -1037,7 +1037,7 @@ document.querySelector(".acts").appendChild(b)})();</script>
 <p id="sinfav" role="status" hidden></p>
 <script>
 (function(){
-var F=[["fav","♥ Favoritos"],["rec","🕘 Lo que pediste"],["six","📦 Six y pacas"],["med","½ Media botella"],["sin","🥤 Sin alcohol"]];
+var F=[["fav","♥ Favoritos"],["rec","🕘 Lo que pediste"],["six","📦 Six y pacas de cerveza"],["med","½ Media botella"],["sin","🥤 Sin alcohol"],["eco","💰 Licores hasta $40.000"],["int","🌎 Cervezas internacionales"],["azu","🍃 Sin azúcar"]];
 var activo=null,favs=store("pc_fav")||[],cards=[].slice.call($$("#menu .card")),aviso=$("#sinfav");
 function nombre(c){return c.querySelector("h3").textContent}
 function desc(c){var p=c.querySelector(".info>p");return p?p.textContent.toLowerCase():""}
@@ -1045,7 +1045,10 @@ function recientes(){var p=store("pc_prev");return p&&p.c?Object.keys(p.c).map(f
 var cumple={
   fav:function(c){return favs.indexOf(nombre(c))>-1},
   rec:function(c){return recientes().indexOf(c.dataset.item)>-1},
-  six:function(c){return /^(sixpack|paca|caja)|\bx(4|6|12|24)\b/i.test(nombre(c))},
+  six:function(c){return c.parentNode.id==="c0"&&/^(sixpack|paca|caja)/i.test(nombre(c))},
+  eco:function(c){var s=c.parentNode.id;return s!=="c0"&&s!=="c12"&&+c.querySelector(".row b").textContent.replace(/\D/g,"")<=40000},
+  int:function(c){return c.parentNode.id==="c0"&&/corona|heineken|stella|budweiser/i.test(nombre(c))},
+  azu:function(c){return c.parentNode.id!=="c12"&&/sin azúcar/i.test(nombre(c)+" "+desc(c))},
   med:function(c){return c.parentNode.id!=="c12"&&/375|350 ?ml|1\/2|media botella/i.test(nombre(c)+" "+desc(c))},
   sin:function(c){return c.parentNode.id==="c12"}
 };
