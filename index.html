@@ -142,7 +142,7 @@ html{scroll-behavior:smooth}
 .pvoto{display:flex;gap:8px}
 </style>
 <section id="pausa" aria-label="La mesa de las 7">
-  <div class="pf ancha"><span aria-hidden="true">🍻</span><img src="mesa-portada.jpeg" alt="Amigos compartiendo una mesa" onerror="this.remove()"></div>
+  <div class="pf ancha"><span aria-hidden="true">🍻</span><img src="https://qubitidsoluciones-star.github.io/Punto-cervecero/mesa-portada.jpeg" alt="Amigos compartiendo una mesa" onerror="this.remove()"></div>
   <h2>La mesa de las 7</h2>
   <p>La cerveza es la excusa. La silla es para ti. ¿A quién se la guardas?</p>
   <div id="pcombos"></div>
@@ -792,7 +792,7 @@ new MutationObserver(pedir).observe(tr,{childList:true});
 <script>
 (function(){
 var VOTACION=false; // ponlo en true durante la semana 3
-var P=[["Mesa para dos","Club Colombia Dorada 330 ml",2,"mesa-dos.jpeg"],["Mesa para cuatro","Poker lata 330 ml",4,"mesa-cuatro.jpeg"],["Para toda la mesa","Sixpack Águila",1,"mesa-compartir.jpeg"],["La silla del que conduce","Coca-Cola 400ml unidad",1,"mesa-conduce.jpeg"]];
+var P=[["Mesa para dos","Club Colombia Dorada 330 ml",2,"https://qubitidsoluciones-star.github.io/Punto-cervecero/mesa-dos.jpeg"],["Mesa para cuatro","Poker lata 330 ml",4,"https://qubitidsoluciones-star.github.io/Punto-cervecero/mesa-cuatro.jpeg"],["Para toda la mesa","Sixpack Águila",1,"https://qubitidsoluciones-star.github.io/Punto-cervecero/mesa-compartir.jpeg"],["La silla del que conduce","Coca-Cola 400ml unidad",1,"https://qubitidsoluciones-star.github.io/Punto-cervecero/mesa-conduce.jpeg"]];
 var lista=[],datos=[],SEMANA=7*864e5,URL_PAG="https://qubitidsoluciones-star.github.io/Punto-cervecero/";
 function clave(n){for(var k in L)if(L[k].n===n)return k}
 function quieto(){return matchMedia("(prefers-reduced-motion:reduce)").matches}
