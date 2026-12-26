@@ -504,7 +504,7 @@ addEventListener("popstate",function(){
 <p><b>Uso de la página:</b> sirve para consultar la carta y armar pedidos. Precios, disponibilidad y entrega los confirma el negocio por WhatsApp.</p>
 <p><b>Qué pedimos:</b> nombre, celular, dirección y referencias para domicilios, y la nota que escribas.</p>
 <p><b>Para qué:</b> solo para preparar, confirmar y entregar tu pedido.</p>
-<p><b>En tu celular:</b> se guarda tu último pedido para saludarte y ayudarte a repetirlo, y si llegaste por una invitación, para indicarlo en tu pedido. Puedes borrarlo cuando quieras.</p>
+<p><b>En tu celular:</b> se guardan tus favoritos y tu último pedido para saludarte y ayudarte a repetirlo, y si llegaste por una invitación, para indicarlo en tu pedido. Puedes borrarlo cuando quieras.</p>
 <p><b>Dónde quedan:</b> en el chat de WhatsApp del negocio y en este celular. La página no tiene base de datos propia.</p>
 <p><b>Tus derechos:</b> puedes consultar, corregir o pedir que borren tus datos, y retirar tu autorización, escribiendo al WhatsApp del negocio.</p>
 <button type="button" id="borrar">Borrar mis datos de este celular</button></details>
@@ -523,7 +523,7 @@ $("#leer").onclick=function(){$("#sheet").classList.remove("open");document.body
 var b=$("#borrar"),armado;
 b.onclick=function(){
   if(!armado){armado=true;b.textContent="¿Seguro? Toca de nuevo para borrar";setTimeout(function(){armado=false;b.textContent="Borrar mis datos de este celular"},3000);return}
-  try{["cust","last","cart","prev","pausa","inv"].forEach(function(k){localStorage.removeItem("pc_"+k)})}catch(e){}
+  try{["cust","last","cart","prev","pausa","inv","fav"].forEach(function(k){localStorage.removeItem("pc_"+k)})}catch(e){}
   location.reload();
 };
 })();
@@ -897,7 +897,7 @@ h.querySelector("#hx").onclick=quitar;
 h.querySelector("#hr").onclick=function(){
   ks.forEach(function(k){cart[k]=Math.min(Math.max(cart[k]||0,prev.c[k]),MAX)});if(prev.m)store("pc_pausa",prev.m);quitar();render();show(1);abrirHoja()};
 h.querySelector("#hno").onclick=function(){
-  ["cust","last","cart","prev","pausa","inv"].forEach(function(k){try{localStorage.removeItem("pc_"+k)}catch(e){}});location.reload()};
+  ["cust","last","cart","prev","pausa","inv","fav"].forEach(function(k){try{localStorage.removeItem("pc_"+k)}catch(e){}});location.reload()};
 })();
 </script>
 <style>
@@ -1025,5 +1025,62 @@ function pon(c){if(c)h.setAttribute("data-tema","claro");else h.removeAttribute(
 var c=false;try{c=localStorage.getItem("pc_tema")==="claro"}catch(e){}pon(c);
 b.onclick=function(){c=!c;pon(c);try{localStorage.setItem("pc_tema",c?"claro":"oscuro")}catch(e){}};
 document.querySelector(".acts").appendChild(b)})();</script>
+<!-- Favoritos, pedidos recientes y antojos -->
+<style>
+#antojos{display:flex;gap:8px;overflow-x:auto;max-width:720px;margin:12px auto 0;padding:0 16px 4px;scrollbar-width:none}
+#antojos button{flex:none;min-height:42px;padding:0 14px;border:1.5px solid var(--sage);border-radius:99px;background:var(--card);color:var(--sage);font:800 .86rem "Nunito Sans",sans-serif;cursor:pointer}
+#antojos button[aria-pressed="true"]{background:var(--sage);color:var(--sagefg)}
+.card .info{position:relative}.card .info>h3{padding-right:44px}
+.fav{position:absolute;top:-8px;right:-6px;width:44px;height:44px;border:0;background:none;color:var(--sage);font-size:1.5rem;cursor:pointer}
+#sinfav{text-align:center;color:var(--muted);font-weight:700;padding:0 16px}
+</style>
+<p id="sinfav" role="status" hidden></p>
+<script>
+(function(){
+var F=[["fav","♥ Favoritos"],["rec","🕘 Lo que pediste"],["six","📦 Six y pacas"],["med","½ Media botella"],["sin","🥤 Sin alcohol"]];
+var activo=null,favs=store("pc_fav")||[],cards=[].slice.call($$("#menu .card")),aviso=$("#sinfav");
+function nombre(c){return c.querySelector("h3").textContent}
+function desc(c){var p=c.querySelector(".info>p");return p?p.textContent.toLowerCase():""}
+function recientes(){var p=store("pc_prev");return p&&p.c?Object.keys(p.c).map(function(k){return k.split(".").slice(0,2).join(".")}):[]}
+var cumple={
+  fav:function(c){return favs.indexOf(nombre(c))>-1},
+  rec:function(c){return recientes().indexOf(c.dataset.item)>-1},
+  six:function(c){return /^(sixpack|paca|caja)|\bx(4|6|12|24)\b/i.test(nombre(c))},
+  med:function(c){return c.parentNode.id!=="c12"&&/375|350 ?ml|1\/2|media botella/i.test(nombre(c)+" "+desc(c))},
+  sin:function(c){return c.parentNode.id==="c12"}
+};
+$("#menu").insertAdjacentElement("beforebegin",aviso);
+$(".sb").insertAdjacentHTML("afterend",'<div id="antojos" role="group" aria-label="Filtrar la carta">'+F.map(function(f){return '<button type="button" data-f="'+f[0]+'" aria-pressed="false">'+f[1]+'</button>'}).join("")+'</div>');
+function marcar(){[].forEach.call($("#antojos").children,function(b){b.setAttribute("aria-pressed",b.dataset.f===activo)})}
+function filtrar(){
+  var n=0;
+  $$("main section").forEach(function(s){var m=0;
+    s.querySelectorAll(".card").forEach(function(c){var v=!activo||cumple[activo](c);c.hidden=!v;if(v)m++});
+    s.hidden=!m;n+=m});
+  aviso.hidden=!!n;
+  aviso.textContent=activo==="fav"?"Toca ♡ en un producto para guardarlo aquí.":activo==="rec"?"Aquí verás lo que pidas desde este celular.":"";
+  marcar();spy();
+}
+$("#antojos").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  activo=activo===b.dataset.f?null:b.dataset.f;
+  if(activo){$("#q").value="";$("#nada").hidden=true}
+  filtrar();
+};
+$("#q").addEventListener("input",function(){activo=null;aviso.hidden=true;marcar()});
+cards.forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="fav";
+  function pinta(){var si=favs.indexOf(nombre(c))>-1;b.textContent=si?"♥":"♡";b.setAttribute("aria-pressed",si);b.setAttribute("aria-label",(si?"Quitar de favoritos: ":"Guardar en favoritos: ")+nombre(c))}
+  b.onclick=function(e){
+    e.stopPropagation();
+    var i=favs.indexOf(nombre(c));if(i<0)favs.push(nombre(c));else favs.splice(i,1);
+    store("pc_fav",favs);pinta();
+    if(b.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)b.animate([{scale:"1"},{scale:"1.4"},{scale:"1"}],350);
+    if(activo==="fav")filtrar();
+  };
+  pinta();c.querySelector(".info").appendChild(b);
+});
+})();
+</script>
 </body>
 </html>
