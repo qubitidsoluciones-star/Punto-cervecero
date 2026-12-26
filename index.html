@@ -1008,5 +1008,22 @@ input[type=search],input[type=text],input[type=tel],textarea{background:#1C2E26;
 #fab{background:var(--oro);color:#402D00}.panel{border-top:1.5px solid var(--line)}
 .btn.red{color:#FFB3B0;border-color:rgba(255,179,176,.35);background:rgba(255,179,176,.08)}.btn.red.arm{background:#FFB3B0;color:#3B0A0A}
 #edad{background:#051710;color:#D2E8DB}#edad button{background:var(--oro);border-color:var(--oro);color:#402D00}#edad a{color:#D2E8DB}input[type=radio],input[type=checkbox]{accent-color:var(--oro)}</style>
+<style id="claro">:root:root[data-tema="claro"]{color-scheme:light;--bg:#F7F3E6;--nav:#F7F3E6;--card:#FFFDF7;--ink:#181D15;--muted:#4A554C;--sage:#1B4332;--sagefg:#fff;--soft:#EAF0E2;--line:#DDD5BD;--tit:#1B4332}
+:root[data-tema="claro"] .hero h1{color:#FFD685}
+:root[data-tema="claro"] .hero h1 span,:root[data-tema="claro"] .hero p{color:#F4EFE0}
+:root[data-tema="claro"] .badge,:root[data-tema="claro"] .acts a,:root[data-tema="claro"] .acts button{color:#F4EFE0;border-color:#E8B954;background:transparent}
+:root[data-tema="claro"] input[type=search],:root[data-tema="claro"] input[type=text],:root[data-tema="claro"] input[type=tel],:root[data-tema="claro"] textarea{background:#fff;border-color:#6F8A7B}
+:root[data-tema="claro"] ::placeholder{color:#66756B}
+:root[data-tema="claro"] .btn.alt,:root[data-tema="claro"] nav button,:root[data-tema="claro"] .fbar button,:root[data-tema="claro"] .ctl button[data-d="-1"]{background:#FFFDF7;color:#1B4332;border-color:#6F8A7B}
+:root[data-tema="claro"] nav button.on,:root[data-tema="claro"] #entrega [aria-pressed=true]{background:#1B4332;color:#fff}
+:root[data-tema="claro"] #fab{background:#E8B954;color:#3A2900}
+:root[data-tema="claro"] .btn.red{color:#A32A1F;border-color:#A32A1F;background:transparent}
+:root[data-tema="claro"] .btn.red.arm{background:#A32A1F;color:#fff}
+</style>
+<script>(function(){var h=document.documentElement,b=document.createElement("button");b.type="button";b.id="tema";
+function pon(c){if(c)h.setAttribute("data-tema","claro");else h.removeAttribute("data-tema");b.textContent=c?"🌙 Oscuro":"☀️ Claro";b.setAttribute("aria-label",c?"Cambiar a modo oscuro":"Cambiar a modo claro")}
+var c=false;try{c=localStorage.getItem("pc_tema")==="claro"}catch(e){}pon(c);
+b.onclick=function(){c=!c;pon(c);try{localStorage.setItem("pc_tema",c?"claro":"oscuro")}catch(e){}};
+document.querySelector(".acts").appendChild(b)})();</script>
 </body>
 </html>
