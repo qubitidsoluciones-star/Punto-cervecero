@@ -1122,5 +1122,32 @@ var marca;document.addEventListener("click",function(e){
   if(e.target.closest("#deshacer button")&&marca)store("pc_pausa",marca)},true);
 })();
 </script>
+<!-- Ajustes: flechas solo con mouse, señal de más pestañas y resultados visibles -->
+<style>
+@media (max-width:360px){.card .row{flex-wrap:wrap}.card .row .ctl{margin-left:auto}}
+@media (pointer:coarse){
+  .fl{display:none!important}
+  #fila{padding-right:0!important}
+  #fila.hay-mas{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+}
+</style>
+<script>
+(function(){
+var fila=$("#fila"),barra=$("#barra");
+function mas(){fila.classList.toggle("hay-mas",fila.scrollLeft<fila.scrollWidth-fila.clientWidth-4)}
+fila.addEventListener("scroll",mas,{passive:true});addEventListener("resize",mas);addEventListener("load",mas);mas();
+var reloj;
+function mostrar(){
+  clearTimeout(reloj);reloj=setTimeout(function(){
+    var el=$("#sinfav:not([hidden])")||$("#nada:not([hidden])")||$("main section:not([hidden])");
+    if(!el)return;
+    var top=el.getBoundingClientRect().top,alto=barra.offsetHeight;
+    if(top<alto)scrollTo({top:scrollY+top-alto-8,behavior:"instant"});
+  },120);
+}
+$("#q").addEventListener("input",mostrar);
+$("#antojos").addEventListener("click",mostrar);
+})();
+</script>
 </body>
 </html>
