@@ -18,7 +18,7 @@ dialog{background:#1d160f;color:inherit;border:1px solid #5a4a35;border-radius:1
   <button id="entrar">Entrar</button>
 </div>
 <div id="panel" hidden>
-  <div class="fila"><button id="tp">Productos</button><button id="tm" class="gris">Promociones</button><button id="nuevo">＋ Nuevo</button></div>
+  <div class="fila"><button id="to">Pedidos</button><button id="tp" class="gris">Productos</button><button id="tm" class="gris">Promociones</button><button id="nuevo">＋ Nuevo</button></div>
   <input id="q" placeholder="Buscar…"><div id="lista"></div>
 </div>
 <dialog id="dlg"><form id="f"><div id="campos"></div>
@@ -26,7 +26,7 @@ dialog{background:#1d160f;color:inherit;border:1px solid #5a4a35;border-radius:1
   <div id="err" role="alert"></div></form></dialog>
 <script>
 var API="https://script.google.com/macros/s/AKfycbya2-Azuve5MhKbCEdrH6sr11Q3E4IEZyZVS5r-mGO87z7OhfMnpECY3Mm58EJgw6PT0A/exec";
-var $=function(s){return document.querySelector(s)},token=sessionStorage.getItem("pc_adm"),D,modo="productos",actual,seguro;
+var $=function(s){return document.querySelector(s)},token=sessionStorage.getItem("pc_adm"),D,modo="pedidos",actual,seguro;
 var CAMPOS={productos:["Categoria","Nombre","Descripcion","Variante","Precio","Estado","Foto"],
   promociones:["Nombre","Descripcion","Productos","Precio","Desde","Hasta","Estado"]};
 function msg(t){$("#msg").textContent=t;$("#err").textContent=$("#dlg").open?t:""}
@@ -37,8 +37,24 @@ function api(o){o.token=token;msg("Un momento…");
     msg("");return r})}
 function fallo(e){msg(e.message||"Sin conexión")}
 function salir(){sessionStorage.removeItem("pc_adm");token=null;$("#dlg").close();$("#panel").hidden=true;$("#login").hidden=false}
-function cargar(){return api({accion:"listar"}).then(function(r){D=r.datos;$("#login").hidden=true;$("#panel").hidden=false;pintar()})}
+function cargar(){return api({accion:"listar"}).then(function(r){D=r.datos;D.pedidos=D.pedidos||[];setTimeout(vigilar,0);$("#login").hidden=true;$("#panel").hidden=false;pintar()})}
+var vistos=null,reloj,AC;
+function sonar(){try{AC=AC||new AudioContext();[0,.3,.6].forEach(function(t){var o=AC.createOscillator();o.frequency.value=880;o.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.18)})}catch(e){}}
+function vigilar(){clearTimeout(reloj);if(!token)return;
+  fetch(API,{method:"POST",body:JSON.stringify({accion:"listarPedidos",token:token})}).then(function(r){return r.json()}).then(function(r){
+    if(!r.ok){if(r.error==="sesion")salir();return}
+    D.pedidos=r.datos;var pend=r.datos.filter(function(p){return p.Estado==="Pendiente"});
+    if(pend.some(function(p){return !vistos||!vistos[p.ID]})){sonar();if(window.Notification&&Notification.permission==="granted")new Notification("Pedido nuevo · Punto Cervecero")}
+    vistos={};r.datos.forEach(function(p){vistos[p.ID]=1});
+    document.title=(pend.length?"("+pend.length+") ":"")+"Administración · Punto Cervecero";
+    if(modo==="pedidos")pintar();
+  }).catch(function(){msg("Sin conexión: los pedidos no se están actualizando")}).then(function(){if(token){clearTimeout(reloj);reloj=setTimeout(vigilar,15000)}})}
+function tarjetaPedido(p){
+  var sig={Pendiente:["Aceptado","Rechazado"],Aceptado:["En camino","Entregado","Rechazado"],"En camino":["Entregado","Rechazado"]}[p.Estado]||[];
+  return '<div class="item" style="display:block"><b>'+esc(p.Estado)+" · $"+Number(p.Total).toLocaleString("es-CO")+"</b> <small>"+esc(p.Fecha)+"</small><br>"+esc(p.Cliente)+' · <a style="color:#ffd23f" href="tel:'+esc(p.Celular)+'">'+esc(p.Celular)+"</a><br>"+esc(p.Entrega+" "+p.Direccion)+"<br>"+p.items.map(function(i){return esc(i.Cantidad+" × "+i.Nombre)}).join("<br>")+(p.Nota?"<br><i>"+esc(p.Nota)+"</i>":"")+'<div class="fila">'+sig.map(function(e){return '<button data-p="'+esc(p.ID)+'" data-e="'+e+'">'+(e==="Aceptado"?"Aceptar":e==="Rechazado"?"Rechazar":e)+"</button>"}).join("")+"</div></div>"}
 function pintar(){var q=$("#q").value.toLowerCase();
+  $("#to").className=modo==="pedidos"?"":"gris";$("#q").hidden=$("#nuevo").hidden=modo==="pedidos";
+  if(modo==="pedidos"){$("#tp").className=$("#tm").className="gris";$("#lista").innerHTML=D.pedidos.map(tarjetaPedido).join("")||"<p>Aún no hay pedidos.</p>";return}
   $("#tp").className=modo==="productos"?"":"gris";$("#tm").className=modo==="promociones"?"":"gris";
   $("#lista").innerHTML=D[modo].filter(function(x){return (x.Nombre+" "+(x.Categoria||"")).toLowerCase().indexOf(q)>-1}).map(function(x){
     return '<div class="item"><span>'+esc(x.Nombre)+" "+esc(x.Variante)+"<br><small>$"+Number(x.Precio).toLocaleString("es-CO")+" · "+esc(x.Estado)+'</small></span><button class="gris" data-id="'+esc(x.ID)+'">Editar</button></div>'}).join("")||"<p>No hay registros.</p>"}
@@ -56,7 +72,12 @@ $("#entrar").onclick=function(){ocupado(true);api({accion:"ingresar",codigo:$("#
 $("#tp").onclick=function(){modo="productos";pintar()};$("#tm").onclick=function(){modo="promociones";pintar()};
 $("#q").oninput=pintar;$("#cancelar").onclick=function(){$("#dlg").close()};
 $("#nuevo").onclick=function(){abrir({Estado:"Activo"})};
-$("#lista").onclick=function(e){var id=e.target.dataset.id;if(id)abrir(D[modo].filter(function(x){return x.ID===id})[0])};
+$("#to").onclick=function(){modo="pedidos";pintar()};
+document.addEventListener("click",function(){if(window.Notification&&Notification.permission==="default")Notification.requestPermission();try{AC=AC||new AudioContext();AC.resume()}catch(e){}});
+$("#lista").onclick=function(e){var b=e.target.dataset;
+  if(b.p){var t=b.e==="Aceptado"?prompt("Tiempo estimado","Llega en 30 minutos"):b.e==="Rechazado"?prompt("Motivo del rechazo",""):"";
+    if(t===null)return;ocupado(true);api({accion:"cambiarPedido",id:b.p,estado:b.e,respuesta:t}).then(vigilar).catch(fallo).then(function(){ocupado(false)});return}
+  var id=b.id;if(id)abrir(D[modo].filter(function(x){return x.ID===id})[0])};
 $("#f").onsubmit=function(e){e.preventDefault();var d={ID:actual.ID};CAMPOS[modo].forEach(function(c){d[c]=e.target.elements[c].value.trim()});
   d.Precio=Number(d.Precio);enviar({accion:modo==="productos"?"guardarProducto":"guardarPromocion",datos:d})};
 $("#borrar").onclick=function(){if(!seguro){seguro=true;this.textContent="¿Seguro? Toca otra vez";return}
