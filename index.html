@@ -233,9 +233,11 @@ var API_URL="https://script.google.com/macros/s/AKfycbya2-Azuve5MhKbCEdrH6sr11Q3
   function firma(){return JSON.stringify([C,OFF,FOTOS,DOM,PROMOS])}
   try{
     var nuevo=localStorage.getItem("pc_new");
-    if(nuevo){localStorage.setItem("pc_cat",nuevo);localStorage.removeItem("pc_new");
+    if(nuevo){var nombres=function(t){try{return JSON.stringify(JSON.parse(t).categorias.map(function(c){return c.i.map(function(i){return i[0]})}))}catch(e){return t}};
+      var igual=nombres(nuevo)===nombres(localStorage.getItem("pc_cat"));
+      localStorage.setItem("pc_cat",nuevo);localStorage.removeItem("pc_new");
       // las claves del carrito dependen de la posición de cada producto
-      ["pc_cart","pc_last","pc_prev","pc_pausa"].forEach(function(x){localStorage.removeItem(x)})}
+      if(!igual)["pc_cart","pc_last","pc_prev","pc_pausa"].forEach(function(x){localStorage.removeItem(x)})}
     var k=JSON.parse(localStorage.getItem("pc_cat"));
     if(k)usar(k);
   }catch(e){}
