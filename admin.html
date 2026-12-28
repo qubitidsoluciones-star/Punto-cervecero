@@ -13,12 +13,13 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog{padding:20px;background:#1d160
 </style></head><body>
 <h1>Punto Cervecero</h1><div id="msg" role="status"></div>
 <div id="login">
+  <label>Tu correo<input id="correo" type="email" autocomplete="email"></label>
   <button id="pedir">Enviarme un código al correo</button>
   <label>Código<input id="codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
   <button id="entrar">Entrar</button>
 </div>
 <div id="panel" hidden>
-  <div class="fila"><button id="to">Pedidos</button><button id="tp" class="gris">Productos</button><button id="tm" class="gris">Promociones</button><button id="nuevo">＋ Nuevo</button></div>
+  <div class="fila" style="flex-wrap:wrap"><button id="to">Pedidos</button><button id="tp" class="gris">Productos</button><button id="tm" class="gris">Promociones</button><button id="ti" class="gris">Inventario</button><button id="th" class="gris">Historial</button><button id="nuevo">＋ Nuevo</button></div>
   <input id="q" placeholder="Buscar…"><div id="lista"></div>
 </div>
 <dialog id="dlg"><form id="f"><div id="campos"></div>
@@ -30,7 +31,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog{padding:20px;background:#1d160
 <script>
 var API="https://script.google.com/macros/s/AKfycbya2-Azuve5MhKbCEdrH6sr11Q3E4IEZyZVS5r-mGO87z7OhfMnpECY3Mm58EJgw6PT0A/exec";
 var $=function(s){return document.querySelector(s)},token=sessionStorage.getItem("pc_adm"),D,modo="pedidos",actual,seguro;
-var CAMPOS={productos:["Categoria","Nombre","Descripcion","Variante","Precio","Estado","Foto"],
+var CAMPOS={productos:["Categoria","Nombre","Descripcion","Variante","Precio","Estado","Foto","StockMinimo","Costo","ProductoBase","Factor"],
   promociones:["Nombre","Descripcion","Productos","Precio","Desde","Hasta","Estado"]};
 function msg(t){$("#msg").textContent=t;$("#err").textContent=$("#dlg").open?t:""}
 function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -55,7 +56,22 @@ function vigilar(){clearTimeout(reloj);if(!token)return;
 function tarjetaPedido(p){
   var sig={Pendiente:["Aceptado","Rechazado"],Aceptado:[p.Entrega==="Recoger"?"Listo para recoger":"En camino","Entregado","Rechazado"],"Listo para recoger":["Entregado","Rechazado"],"En camino":["Entregado","Rechazado"]}[p.Estado]||[];
   return '<div class="item" style="display:block"><b>'+esc(p.Estado)+" · $"+Number(p.Total).toLocaleString("es-CO")+"</b> <small>"+esc(p.Fecha)+"</small><br>"+esc(p.Cliente)+' · <a style="color:#ffd23f" href="tel:'+esc(p.Celular)+'">'+esc(p.Celular)+"</a><br>"+"<b>"+(p.Entrega==="Recoger"?"🏪 RECOGE EN EL LOCAL":"🛵 DOMICILIO")+"</b> "+esc(p.Direccion)+"<br>"+p.items.map(function(i){return esc(i.Cantidad+" × "+i.Nombre)}).join("<br>")+(p.Nota?"<br><i>"+esc(p.Nota)+"</i>":"")+'<div class="fila">'+sig.map(function(e){return '<button data-p="'+esc(p.ID)+'" data-e="'+e+'" data-r="'+esc(p.Entrega)+'">'+(e==="Aceptado"?"Aceptar":e==="Rechazado"?"Rechazar":e)+"</button>"}).join("")+"</div></div>"}
+var H;
+function unidades(p){var b=D.productos.filter(function(x){return x.ID===p.ProductoBase})[0]||p;
+  return b.Stock===""?null:Math.floor(b.Stock/(p.ProductoBase?p.Factor||1:1))}
+function vistaExtra(q){
+  if(modo==="historial"){$("#lista").innerHTML="<h3>Movimientos</h3>"+H.movimientos.map(function(m){return '<div class="item"><span>'+esc(m.Tipo+" · "+m.Producto)+" ("+(m.Cantidad>0?"+":"")+esc(m.Cantidad)+", quedan "+esc(m.Saldo)+")<br><small>"+esc(m.Fecha+" · "+m.Usuario+" "+m.Motivo)+"</small></span></div>"}).join("")+"<h3>Auditoría</h3>"+H.auditoria.map(function(a){return '<details class="item" style="display:block"><summary>'+esc(a.Accion+" · "+a.Registro)+"<br><small>"+esc(a.Fecha+" · "+a.Usuario)+'</small></summary><small style="word-break:break-all">Antes: '+esc(a.Antes)+"<br>Después: "+esc(a.Despues)+"</small></details>"}).join("");return}
+  $("#lista").innerHTML=D.productos.filter(function(p){return (p.Nombre+" "+p.Categoria).toLowerCase().indexOf(q)>-1}).map(function(p){
+    var u=unidades(p),bajo=u!==null&&!p.ProductoBase&&u<=+p.StockMinimo;
+    return '<div class="item"><span>'+esc(p.Nombre+" "+p.Variante)+"<br><small>"+(u===null?"Sin control":u+" disponibles"+(bajo?" ⚠️ bajo":""))+'</small></span><button class="gris" data-m="'+esc(p.ID)+'">Movimiento</button></div>'}).join("")}
+function mostrarMov(id){
+  var p=D.productos.filter(function(x){return x.ID===id})[0];actual={mov:id};$("#err").textContent="";$("#borrar").hidden=true;
+  $("#campos").innerHTML="<p><b>"+esc(p.Nombre+" "+p.Variante)+"</b></p><label>Tipo<select name='tipo'><option>Entrada</option><option>Venta mostrador</option><option>Baja</option><option>Conteo</option></select></label><label>Cantidad<input name='cantidad' type='number' min='0' required></label><label>Motivo<input name='motivo' maxlength='200'></label>";
+  $("#dlg").showModal()}
 function pintar(){var q=$("#q").value.toLowerCase();
+  $("#ti").className=modo==="inventario"?"":"gris";$("#th").className=modo==="historial"?"":"gris";
+  var due=D.rol==="Dueño";$("#th").hidden=$("#tp").hidden=$("#tm").hidden=!due;
+  if(modo==="inventario"||modo==="historial"){$("#to").className=$("#tp").className=$("#tm").className="gris";$("#nuevo").hidden=true;$("#q").hidden=modo==="historial";vistaExtra(q);return}
   $("#to").className=modo==="pedidos"?"":"gris";$("#q").hidden=$("#nuevo").hidden=modo==="pedidos";
   if(modo==="pedidos"){$("#tp").className=$("#tm").className="gris";$("#lista").innerHTML=D.pedidos.map(tarjetaPedido).join("")||"<p>Aún no hay pedidos.</p>";return}
   $("#tp").className=modo==="productos"?"":"gris";$("#tm").className=modo==="promociones"?"":"gris";
@@ -65,6 +81,7 @@ function abrir(x){actual=x;seguro=false;$("#borrar").textContent="Borrar";$("#bo
   $("#campos").innerHTML=CAMPOS[modo].map(function(c){var v=esc(x[c]),h;
     if(c==="Estado"||c==="Categoria"){var ops=c==="Estado"?["Activo","Agotado","Oculto"]:D.categorias.map(function(k){return k.Nombre});
       h='<select name="'+c+'">'+ops.map(function(o){return "<option"+(o===x[c]?" selected":"")+">"+esc(o)+"</option>"}).join("")+"</select>"}
+    else if(c==="ProductoBase")h='<select name="ProductoBase"><option value="">Ninguno (lleva su propio stock)</option>'+D.productos.filter(function(p){return !p.ProductoBase&&p.ID!==x.ID}).map(function(p){return '<option value="'+esc(p.ID)+'"'+(p.ID===x[c]?" selected":"")+">"+esc(p.Nombre+" "+p.Variante)+"</option>"}).join("")+"</select>";
     else h='<input name="'+c+'" value="'+v+'" type="'+(c==="Precio"?"number":c==="Desde"||c==="Hasta"?"date":"text")+'"'+(c==="Nombre"||c==="Precio"?" required":"")+(c==="Precio"?' min="1"':"")+">";
     return "<label>"+c+h+"</label>"}).join("");
   if(modo==="promociones")armarPromo(x);
@@ -133,11 +150,13 @@ function preguntar(titulo,opciones,boton){
     d.showModal()})}
 function ocupado(b){[].forEach.call(document.querySelectorAll("button"),function(x){x.disabled=b})}
 function enviar(o){ocupado(true);return api(o).then(function(){$("#dlg").close();return cargar()}).then(function(){msg("Guardado ✓")}).catch(fallo).then(function(){ocupado(false)})}
-$("#pedir").onclick=function(){ocupado(true);api({accion:"pedirCodigo"}).then(function(){msg("Código enviado. Revisa el correo.")}).catch(fallo).then(function(){ocupado(false)})};
-$("#entrar").onclick=function(){ocupado(true);api({accion:"ingresar",codigo:$("#codigo").value.trim()}).then(function(r){token=r.token;sessionStorage.setItem("pc_adm",token);$("#codigo").value="";return cargar()}).catch(fallo).then(function(){ocupado(false)})};
+$("#pedir").onclick=function(){ocupado(true);api({accion:"pedirCodigo",correo:$("#correo").value}).then(function(){msg("Código enviado. Revisa el correo.")}).catch(fallo).then(function(){ocupado(false)})};
+$("#entrar").onclick=function(){ocupado(true);api({accion:"ingresar",correo:$("#correo").value,codigo:$("#codigo").value.trim()}).then(function(r){token=r.token;sessionStorage.setItem("pc_adm",token);$("#codigo").value="";return cargar()}).catch(fallo).then(function(){ocupado(false)})};
 $("#tp").onclick=function(){modo="productos";pintar()};$("#tm").onclick=function(){modo="promociones";pintar()};
 $("#q").oninput=pintar;$("#cancelar").onclick=function(){$("#dlg").close()};
 $("#nuevo").onclick=function(){abrir({Estado:"Activo"})};
+$("#ti").onclick=function(){modo="inventario";pintar()};
+$("#th").onclick=function(){api({accion:"historial"}).then(function(r){H=r.datos;modo="historial";pintar()}).catch(fallo)};
 $("#to").onclick=function(){modo="pedidos";pintar()};
 document.addEventListener("click",function(){if(window.Notification&&Notification.permission==="default")Notification.requestPermission();try{AC=AC||new AudioContext();AC.resume()}catch(e){}});
 $("#lista").onclick=function(e){var b=e.target.dataset;
@@ -145,8 +164,11 @@ $("#lista").onclick=function(e){var b=e.target.dataset;
     var paso=estado==="Aceptado"?preguntar("Tiempo estimado",(rec?["15","25","40"]:["20","30","45"]).map(function(m){return (rec?"Puedes recogerlo en ":"Llega en ")+m+" minutos"}),"Aceptar pedido"):
       estado==="Rechazado"?preguntar("Motivo del rechazo",["Producto agotado","Fuera de la zona de entrega","Ya estamos cerrados"],"Rechazar pedido"):Promise.resolve("");
     paso.then(function(t){if(t===null)return;ocupado(true);api({accion:"cambiarPedido",id:id,estado:estado,respuesta:t}).then(vigilar).catch(fallo).then(function(){ocupado(false)})});return}
+  if(b.m){mostrarMov(b.m);return}
   var id=b.id;if(id)abrir(D[modo].filter(function(x){return x.ID===id})[0])};
-$("#f").onsubmit=function(e){e.preventDefault();var d={ID:actual.ID};CAMPOS[modo].forEach(function(c){d[c]=e.target.elements[c].value.trim()});
+$("#f").onsubmit=function(e){e.preventDefault();
+  if(actual.mov){var el=e.target.elements;enviar({accion:"movimiento",id:actual.mov,tipo:el.tipo.value,cantidad:+el.cantidad.value,motivo:el.motivo.value});return}
+  var d={ID:actual.ID};CAMPOS[modo].forEach(function(c){d[c]=e.target.elements[c].value.trim()});
   d.Precio=Number(d.Precio);enviar({accion:modo==="productos"?"guardarProducto":"guardarPromocion",datos:d})};
 $("#borrar").onclick=function(){if(!seguro){seguro=true;this.textContent="¿Seguro? Toca otra vez";return}
   enviar({accion:modo==="productos"?"borrarProducto":"borrarPromocion",id:actual.ID})};
