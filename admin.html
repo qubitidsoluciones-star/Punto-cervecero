@@ -1,0 +1,65 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Administración · Punto Cervecero</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:640px;padding:16px;background:#17120d;color:#fbf6e9;font:16px system-ui,sans-serif}
+input,select,button,textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid #5a4a35;background:#241c13;color:inherit;width:100%}
+button{cursor:pointer;background:#c8641a;border:0;font-weight:600;width:auto}
+label{display:block;margin:10px 0;font-size:14px}.fila{display:flex;gap:8px;margin:8px 0}.fila>input{flex:1}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #3a2f22}
+.gris{background:#3a2f22}#msg{position:sticky;top:0;background:#17120d;color:#ffd23f;padding:4px 0;min-height:28px}
+dialog{background:#1d160f;color:inherit;border:1px solid #5a4a35;border-radius:12px;width:min(94vw,520px)}
+</style></head><body>
+<h1>Punto Cervecero</h1><div id="msg" role="status"></div>
+<div id="login">
+  <button id="pedir">Enviarme un código al correo</button>
+  <label>Código<input id="codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+  <button id="entrar">Entrar</button>
+</div>
+<div id="panel" hidden>
+  <div class="fila"><button id="tp">Productos</button><button id="tm" class="gris">Promociones</button><button id="nuevo">＋ Nuevo</button></div>
+  <input id="q" placeholder="Buscar…"><div id="lista"></div>
+</div>
+<dialog id="dlg"><form id="f"><div id="campos"></div>
+  <div class="fila"><button>Guardar</button><button type="button" id="cancelar" class="gris">Cancelar</button><button type="button" id="borrar" class="gris">Borrar</button></div>
+  <div id="err" role="alert"></div></form></dialog>
+<script>
+var API="https://script.google.com/macros/s/AKfycbya2-Azuve5MhKbCEdrH6sr11Q3E4IEZyZVS5r-mGO87z7OhfMnpECY3Mm58EJgw6PT0A/exec";
+var $=function(s){return document.querySelector(s)},token=sessionStorage.getItem("pc_adm"),D,modo="productos",actual,seguro;
+var CAMPOS={productos:["Categoria","Nombre","Descripcion","Variante","Precio","Estado","Foto"],
+  promociones:["Nombre","Descripcion","Productos","Precio","Desde","Hasta","Estado"]};
+function msg(t){$("#msg").textContent=t;$("#err").textContent=$("#dlg").open?t:""}
+function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function api(o){o.token=token;msg("Un momento…");
+  return fetch(API,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(r){
+    if(!r.ok){if(r.error==="sesion"){salir();throw new Error("Vuelve a ingresar")}throw new Error(r.error)}
+    msg("");return r})}
+function fallo(e){msg(e.message||"Sin conexión")}
+function salir(){sessionStorage.removeItem("pc_adm");token=null;$("#dlg").close();$("#panel").hidden=true;$("#login").hidden=false}
+function cargar(){return api({accion:"listar"}).then(function(r){D=r.datos;$("#login").hidden=true;$("#panel").hidden=false;pintar()})}
+function pintar(){var q=$("#q").value.toLowerCase();
+  $("#tp").className=modo==="productos"?"":"gris";$("#tm").className=modo==="promociones"?"":"gris";
+  $("#lista").innerHTML=D[modo].filter(function(x){return (x.Nombre+" "+(x.Categoria||"")).toLowerCase().indexOf(q)>-1}).map(function(x){
+    return '<div class="item"><span>'+esc(x.Nombre)+" "+esc(x.Variante)+"<br><small>$"+Number(x.Precio).toLocaleString("es-CO")+" · "+esc(x.Estado)+'</small></span><button class="gris" data-id="'+esc(x.ID)+'">Editar</button></div>'}).join("")||"<p>No hay registros.</p>"}
+function abrir(x){actual=x;seguro=false;$("#borrar").textContent="Borrar";$("#borrar").hidden=!x.ID;$("#err").textContent="";
+  $("#campos").innerHTML=CAMPOS[modo].map(function(c){var v=esc(x[c]),h;
+    if(c==="Estado"||c==="Categoria"){var ops=c==="Estado"?["Activo","Agotado","Oculto"]:D.categorias.map(function(k){return k.Nombre});
+      h='<select name="'+c+'">'+ops.map(function(o){return "<option"+(o===x[c]?" selected":"")+">"+esc(o)+"</option>"}).join("")+"</select>"}
+    else h='<input name="'+c+'" value="'+v+'" type="'+(c==="Precio"?"number":c==="Desde"||c==="Hasta"?"date":"text")+'"'+(c==="Nombre"||c==="Precio"?" required":"")+(c==="Precio"?' min="1"':"")+">";
+    return "<label>"+c+h+"</label>"}).join("");
+  $("#dlg").showModal()}
+function ocupado(b){[].forEach.call(document.querySelectorAll("button"),function(x){x.disabled=b})}
+function enviar(o){ocupado(true);return api(o).then(function(){$("#dlg").close();return cargar()}).then(function(){msg("Guardado ✓")}).catch(fallo).then(function(){ocupado(false)})}
+$("#pedir").onclick=function(){ocupado(true);api({accion:"pedirCodigo"}).then(function(){msg("Código enviado. Revisa el correo.")}).catch(fallo).then(function(){ocupado(false)})};
+$("#entrar").onclick=function(){ocupado(true);api({accion:"ingresar",codigo:$("#codigo").value.trim()}).then(function(r){token=r.token;sessionStorage.setItem("pc_adm",token);$("#codigo").value="";return cargar()}).catch(fallo).then(function(){ocupado(false)})};
+$("#tp").onclick=function(){modo="productos";pintar()};$("#tm").onclick=function(){modo="promociones";pintar()};
+$("#q").oninput=pintar;$("#cancelar").onclick=function(){$("#dlg").close()};
+$("#nuevo").onclick=function(){abrir({Estado:"Activo"})};
+$("#lista").onclick=function(e){var id=e.target.dataset.id;if(id)abrir(D[modo].filter(function(x){return x.ID===id})[0])};
+$("#f").onsubmit=function(e){e.preventDefault();var d={ID:actual.ID};CAMPOS[modo].forEach(function(c){d[c]=e.target.elements[c].value.trim()});
+  d.Precio=Number(d.Precio);enviar({accion:modo==="productos"?"guardarProducto":"guardarPromocion",datos:d})};
+$("#borrar").onclick=function(){if(!seguro){seguro=true;this.textContent="¿Seguro? Toca otra vez";return}
+  enviar({accion:modo==="productos"?"borrarProducto":"borrarPromocion",id:actual.ID})};
+if(token)cargar().catch(fallo);
+</script></body></html>
