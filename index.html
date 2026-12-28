@@ -118,7 +118,7 @@ html{scroll-behavior:smooth}
 <p>Cervezas, vinos y licores · Desde 2025</p>
 <p>Carrera 23C # 32A - 25 Sur, Quiroga Central, Bogotá</p>
 <span class="badge">Muestra · precios de referencia</span>
-<div class="acts"><a href="https://wa.me/573212557731" target="_blank" rel="noopener">💬 Domicilios 321 255 7731</a><a href="tel:+573212557731">📞 Llamar</a><a href="https://www.google.com/maps/search/?api=1&query=Carrera+23C+%2332A-25+Sur%2C+Quiroga+Central%2C+Bogot%C3%A1" target="_blank" rel="noopener">📍 Cómo llegar</a><a href="https://www.instagram.com/del_p4tron/" target="_blank" rel="noopener">📷 Instagram</a><button id="snd" type="button"></button></div>
+<div class="acts"><a href="tel:+573212557731">📞 Llamar</a><a href="https://www.google.com/maps/search/?api=1&query=Carrera+23C+%2332A-25+Sur%2C+Quiroga+Central%2C+Bogot%C3%A1" target="_blank" rel="noopener">📍 Cómo llegar</a><a href="https://www.instagram.com/del_p4tron/" target="_blank" rel="noopener">📷 Instagram</a><button id="snd" type="button"></button></div>
 </header>
 <!-- Campaña: La mesa de las 7 -->
 <style>
@@ -172,7 +172,7 @@ html{scroll-behavior:smooth}
       <h2>Tu pedido</h2>
       <div id="lines"></div>
       <div class="tot"><span>Subtotal</span><span id="sub"></span></div>
-      <p class="note">El valor del domicilio se confirma por WhatsApp.</p>
+      <p class="note">El valor del domicilio lo confirma el local.</p>
       <button class="btn" id="go" type="button">Continuar</button>
       <button class="btn alt" data-close type="button">Seguir pidiendo</button>
       <button class="btn red" id="clr" type="button">Vaciar pedido</button>
@@ -244,6 +244,8 @@ var API_URL="https://script.google.com/macros/s/AKfycbya2-Azuve5MhKbCEdrH6sr11Q3
   var actual=firma();
   fetch(API_URL).then(function(r){return r.json()}).then(function(k){
     if(!k.ok||!k.categorias.length)return;
+    var hr=k.horario;
+    if(hr&&!hr.abierto)document.body.insertAdjacentHTML("afterbegin",'<p role="status" style="margin:0;padding:12px;background:#b3261e;color:#fff;text-align:center;font-weight:700">Estamos cerrados'+(hr.abre?". Horario: "+hr.abre+" a "+hr.cierra:"")+". Puedes ver la carta.</p>");
     if(JSON.stringify([k.categorias,k.agotados,k.fotos,k.domicilio,k.promociones||[],k.mesas||null])===actual)return;
     localStorage.setItem("pc_new",JSON.stringify(k));
     var c=JSON.parse(localStorage.getItem("pc_cart")||"{}");
@@ -543,15 +545,15 @@ addEventListener("popstate",function(){
 </style>
 <footer id="pie">
 <details id="uso"><summary>Cómo pedir</summary><ol>
-<li>Elige tus productos y toca <b>+</b>.</li><li>Toca <b>Ver pedido</b> y revisa las cantidades.</li><li>Escribe tus datos y elige domicilio o recoger.</li><li>Envía el mensaje en WhatsApp. El pedido queda confirmado cuando el negocio responde.</li></ol></details>
+<li>Elige tus productos y toca <b>+</b>.</li><li>Toca <b>Ver pedido</b> y revisa las cantidades.</li><li>Escribe tus datos y elige domicilio o recoger.</li><li>Toca «Enviar pedido». Queda confirmado cuando veas «Aceptado» en la página.</li></ol></details>
 <details id="datos"><summary>Política de uso y protección de datos</summary>
-<p><b>Responsable:</b> Del Patrón Punto Cervecero, Carrera 23C # 32A - 25 Sur, Quiroga Central, Bogotá. WhatsApp 321 255 7731.</p>
-<p><b>Uso de la página:</b> sirve para consultar la carta y armar pedidos. Precios, disponibilidad y entrega los confirma el negocio por WhatsApp.</p>
+<p><b>Responsable:</b> Del Patrón Punto Cervecero, Carrera 23C # 32A - 25 Sur, Quiroga Central, Bogotá. Teléfono 321 255 7731.</p>
+<p><b>Uso de la página:</b> sirve para consultar la carta y armar pedidos. Precios, disponibilidad y entrega los confirma el negocio.</p>
 <p><b>Qué pedimos:</b> nombre, celular, dirección y referencias para domicilios, y la nota que escribas.</p>
 <p><b>Para qué:</b> solo para preparar, confirmar y entregar tu pedido.</p>
 <p><b>En tu celular:</b> se guardan tus favoritos y tu último pedido para saludarte y ayudarte a repetirlo, y si llegaste por una invitación, para indicarlo en tu pedido. Puedes borrarlo cuando quieras.</p>
-<p><b>Dónde quedan:</b> en el chat de WhatsApp del negocio y en este celular. La página no tiene base de datos propia.</p>
-<p><b>Tus derechos:</b> puedes consultar, corregir o pedir que borren tus datos, y retirar tu autorización, escribiendo al WhatsApp del negocio.</p>
+<p><b>Dónde quedan:</b> en una hoja de cálculo de Google del negocio y en este celular.</p>
+<p><b>Tus derechos:</b> puedes consultar, corregir o pedir que borren tus datos, y retirar tu autorización, llamando al negocio.</p>
 <button type="button" id="borrar">Borrar mis datos de este celular</button></details>
 <p><b>El exceso de alcohol es perjudicial para la salud. Prohíbese el expendio de bebidas embriagantes a menores de edad.</b></p>
 <p id="cred">Desarrollo e implementación: <b>QubitId</b><br>Jose Jimy Guluma C · <a href="https://wa.me/573227002789" target="_blank" rel="noopener">322 700 2789</a><br><a href="mailto:qubitid.soluciones@gmail.com">qubitid.soluciones@gmail.com</a><br>Creado con apoyo de Claude, IA de Anthropic</p>
