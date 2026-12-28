@@ -190,16 +190,17 @@ html{scroll-behavior:smooth}
       </div>
       <label for="o">Nota para el pedido</label><textarea id="o" rows="2" maxlength="200" placeholder="Bien frías, con hielo…"></textarea>
       <label><input type="checkbox" id="ok"> Acepto el tratamiento de mis datos para gestionar este pedido.</label>
+      <label><input type="checkbox" id="mayor"> Soy mayor de 18 años.</label>
       <div id="res"></div>
       <div class="err" id="er" role="alert"></div>
-      <button class="btn" type="submit">Enviar pedido por WhatsApp</button>
+      <button class="btn" type="submit">Enviar pedido</button>
       <button class="btn alt" id="back" type="button">Volver al carrito</button>
     </form>
     <div id="v3" class="ok" hidden>
       <h2>¡Listo! 🍻</h2>
-      <p class="note">Tu pedido quedó armado en WhatsApp. Envíalo allá para confirmarlo con Del Patrón Punto Cervecero.</p>
+      <p class="note">Recibimos tu pedido. Aquí verás cuando el local lo confirme.</p>
       <button class="btn" data-close type="button">Hacer otro pedido</button>
-      <button class="btn alt" id="rec" type="button">¿No alcanzaste a enviarlo? Recuperar mi pedido</button>
+      <button class="btn alt" id="rec" type="button" hidden>¿No alcanzaste a enviarlo? Recuperar mi pedido</button>
     </div>
   </div>
 </div>
@@ -303,21 +304,37 @@ function rec(){var l=last();if(!l)return;load(l.c);store("pc_last",null);render(
 $("#rcv").onclick=$("#rec").onclick=rec;
 $$("input[name=t]").forEach(function(r){r.onchange=res});
 var cu=store("pc_cust")||{};["n","p","a","r"].forEach(function(i){if(cu[i])$("#"+i).value=cu[i]});
+var ref,ultima="",reloj;
+function seguirPedido(){
+  var id=store("pc_pedido"),av=$("#estado");clearTimeout(reloj);if(!id)return;
+  fetch(API_URL,{method:"POST",body:JSON.stringify({accion:"estadoPedido",id:id})}).then(function(x){return x.json()}).then(function(x){
+    if(!x.ok)return;
+    var fin=x.estado==="Entregado"||x.estado==="Rechazado";
+    av.hidden=false;av.textContent="Tu pedido: "+x.estado+(x.respuesta?" · "+x.respuesta:"")+" · "+fmt(+x.total)+(fin?" (toca para cerrar)":"");
+    av.onclick=fin?function(){store("pc_pedido",null);av.hidden=true}:null;
+    if(!fin)reloj=setTimeout(seguirPedido,15000);
+  }).catch(function(){reloj=setTimeout(seguirPedido,30000)});
+}
+seguirPedido();
 $("#v2").onsubmit=function(e){
   e.preventDefault();
   var dom=isDom(),n=$("#n").value.trim(),tel=$("#p").value.replace(/\D/g,""),a=$("#a").value.trim(),r=$("#r").value.trim(),o=$("#o").value.trim();
   function bad(m){$("#er").textContent=m}
   if(!Object.keys(cart).length)return bad("Tu pedido está vacío.");
   bad("");
-  var t=sum(),m="*Pedido Del Patrón Punto Cervecero*\n";
-  for(var k in cart)m+="• "+cart[k]+" x "+L[k].n+" — "+fmt(L[k].p*cart[k])+"\n";
-  m+="\nSubtotal: "+fmt(t)+(dom?"\nDomicilio: "+(DOM?fmt(DOM):"por confirmar"):"")+"\n*Total: "+fmt(t+(dom?DOM:0))+"*\nEntrega: "+(dom?"Domicilio":"Recoger en el local")+"\nNombre: "+n+"\nCelular: "+tel;
-  if(dom)m+="\nDirección: "+a+(r?" ("+r+")":"");
-  if(o)m+="\nNota: "+o;
-  store("pc_cust",{n:n,p:tel,a:a,r:r});store("pc_last",{c:cart,t:Date.now()});
-  var url="https://wa.me/"+WA+"?text="+encodeURIComponent(m),w=window.open(url,"_blank");
-  cart={};render();show(3);beep(780);
-  if(!w)location.href=url;
+  if(!$("#mayor").checked)return bad("Confirma que eres mayor de edad.");
+  var btn=this.querySelector('[type=submit]');if(btn.disabled)return;
+  var items=Object.keys(cart).map(function(k){return{n:L[k].n,q:cart[k]}});
+  var d={accion:"crearPedido",entrega:dom?"Domicilio":"Recoger",nombre:n,celular:tel,direccion:dom?a+(r?" ("+r+")":""):"",nota:o,mayor:true,items:items};
+  var firma=JSON.stringify(d);if(firma!==ultima){ultima=firma;ref=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8)}
+  d.ref=ref;store("pc_cust",{n:n,p:tel,a:a,r:r});
+  btn.disabled=true;btn.textContent="Enviando…";
+  fetch(API_URL,{method:"POST",body:JSON.stringify(d)}).then(function(x){return x.json()}).then(function(x){
+    if(!x.ok)return bad(x.error);
+    store("pc_pedido",x.id);ultima="";cart={};render();show(3);beep(780);seguirPedido();
+    if(window.alEnviar)window.alEnviar();
+  }).catch(function(){bad("No se pudo enviar. Revisa tu conexión y toca de nuevo.")})
+    .then(function(){btn.disabled=false;btn.textContent="Enviar pedido"});
 };
 var tr=$("#track");
 function pos(){return Math.round(tr.scrollLeft/(tr.clientWidth||1))}
@@ -870,11 +887,10 @@ document.addEventListener("submit",function(e){
   var o=$("#o"),antes=o.value,pedido=Object.assign({},cart),nombre=$("#n").value.trim();
   var hay=hayPausa()?marcas():null,etiquetas=(hay?"MESA. ":"")+(invitado()?"INVITADO. ":"");
   o.value=(etiquetas+antes).trim();
-  setTimeout(function(){
-    o.value=antes;
-    if(Object.keys(cart).length||!Object.keys(pedido).length)return; // no se envió
+  setTimeout(function(){o.value=antes},0);
+  window.alEnviar=function(){
     store("pc_prev",{c:pedido,n:nombre,m:hay});store("pc_pausa",{});store("pc_inv",0);
-  },0)},true);
+  }},true);
 new MutationObserver(function(){if(!Object.keys(cart).length&&$("#v3").hidden)store("pc_pausa",{})}).observe($("#fq"),{childList:true});
 
 // Franja de bienvenida para quien ya envió un pedido desde este celular
@@ -1225,5 +1241,6 @@ badge.textContent="Precios de referencia";
 hero.insertBefore(iconos,acts);hero.insertBefore(marca,acts);
 })();
 </script>
+<div id="estado" role="status" hidden style="position:fixed;top:0;left:0;right:0;z-index:9999;padding:12px;background:#ffd23f;color:#17120d;text-align:center;font-weight:600"></div>
 </body>
 </html>
