@@ -75,6 +75,7 @@ function pintar(){var q=$("#q").value.toLowerCase();
   $("#to").className=modo==="pedidos"?"":"gris";$("#q").hidden=$("#nuevo").hidden=modo==="pedidos";
   if(modo==="pedidos"){$("#tp").className=$("#tm").className="gris";$("#lista").innerHTML=D.pedidos.map(tarjetaPedido).join("")||"<p>Aún no hay pedidos.</p>";return}
   $("#tp").className=modo==="productos"?"":"gris";$("#tm").className=modo==="promociones"?"":"gris";
+  if(!D[modo]){$("#lista").innerHTML="<p>El script de Google todavía no envía las mesas. Publica una <b>Nueva versión</b> de la implementación y recarga esta página.</p>";return}
   $("#lista").innerHTML=D[modo].filter(function(x){return (x.Nombre+" "+(x.Categoria||"")).toLowerCase().indexOf(q)>-1}).map(function(x){
     return '<div class="item"><span>'+esc(x.Nombre)+" "+esc(x.Variante)+"<br><small>"+(modo==="mesas"?"Cantidad "+esc(x.Cantidad):"$"+Number(x.Precio).toLocaleString("es-CO"))+" · "+esc(x.Estado)+'</small></span><button class="gris" data-id="'+esc(x.ID)+'">Editar</button></div>'}).join("")||"<p>No hay registros.</p>"}
 function abrir(x){actual=x;seguro=false;$("#borrar").textContent="Borrar";$("#borrar").hidden=!x.ID;$("#err").textContent="";
