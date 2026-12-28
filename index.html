@@ -108,6 +108,12 @@ html{scroll-behavior:smooth}
 ::view-transition-old(foto),::view-transition-new(foto){height:100%;object-fit:cover}
 </style>
 <style>#promos{padding:0 16px}.combo{border:2px solid #e8a317;border-radius:14px;padding:12px;margin:10px 0}.combo .row{display:flex;justify-content:space-between;align-items:center}.oferta{background:#e8a317;color:#17120d;border-radius:6px;padding:2px 6px;font-size:.7rem;font-weight:800}</style>
+<style>#seg,#segbtn{position:fixed;z-index:9999;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}#seg[hidden],#segbtn[hidden]{display:none}
+#seg{width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#2b1f0b;color:#fbf6e9;border:1px solid #e8a317;border-radius:16px;padding:14px}
+#segbtn{background:#ffd23f;color:#17120d;border:0;border-radius:24px;padding:12px 18px;font:600 15px inherit}
+.segtop{display:flex;justify-content:space-between;align-items:center}#segmin{background:none;border:0;color:inherit;font-size:22px;padding:4px 10px}
+.segitems,.segnota{color:#c9b89a;font-size:13px}.paso{padding:4px 0;color:#9a8a6c}.paso.hecho{color:#8fd97a}.paso.sigue{color:#ffd23f}.resp{background:#3d2c0c;border-radius:8px;padding:8px;margin-left:24px}
+.mal{color:#ff8a80;font-weight:700}.segaccion{display:block;width:100%;margin-top:10px;padding:10px;text-align:center;border-radius:10px;border:1px solid #e8a317;background:none;color:#ffd23f}</style>
 </head>
 <body>
 <div id="edad" role="dialog" aria-modal="true" aria-label="Verificación de edad"><h2>¿Eres mayor de 18 años?</h2><button type="button" onclick="this.parentNode.remove();try{sessionStorage.setItem('pc_edad',1)}catch(e){}">Sí, soy mayor de edad</button><a href="https://www.google.com">No, soy menor</a></div>
@@ -331,18 +337,38 @@ function rec(){var l=last();if(!l)return;load(l.c);store("pc_last",null);render(
 $("#rcv").onclick=$("#rec").onclick=rec;
 $$("input[name=t]").forEach(function(r){r.onchange=res});
 var cu=store("pc_cust")||{};["n","p","a","r"].forEach(function(i){if(cu[i])$("#"+i).value=cu[i]});
-var ref,ultima="",reloj;
+var ref,ultima="",reloj,pedidoAbierto=false,ac,tituloBase=document.title,visto=null;
+function activarSonido(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+document.addEventListener("click",activarSonido);
+function tono(mal){try{activarSonido();(mal?[330,220]:[660,880,1100]).forEach(function(f,i){
+  var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.17)});if(navigator.vibrate)navigator.vibrate(mal?[300]:[120,80,120])}catch(e){}}
+function esc2(t){return String(t||"").replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function pintarPedido(x){
+  var caja=$("#seg"),boton=$("#segbtn"),mal=x.estado==="Rechazado",fin=mal||x.estado==="Entregado",rec=x.entrega==="Recoger";
+  var pasos=["Enviado","Aceptado",rec?"Listo para recoger":"En camino","Entregado"];
+  var n={Pendiente:0,Aceptado:1,"En camino":2,"Listo para recoger":2,Entregado:3}[x.estado];
+  var cuerpo=mal?'<p class="mal">✖ Pedido rechazado'+(x.respuesta?": "+esc2(x.respuesta):"")+'</p><a class="segaccion" href="tel:3212557731">📞 Llamar al local</a>':
+    pasos.map(function(p,i){return '<div class="paso'+(i<=n?" hecho":i===n+1?" sigue":"")+'">'+(i<=n?"✅":i===n+1?"🔵":"⚪")+" "+p+"</div>"+(i===n&&x.respuesta?'<div class="resp">'+esc2(x.respuesta)+"</div>":"")}).join("");
+  caja.innerHTML='<div class="segtop"><b>Tu pedido · '+fmt(+x.total)+'</b><button type="button" id="segmin" aria-label="Minimizar">▾</button></div>'+(x.items?'<p class="segitems">'+esc2(x.items)+"</p>":"")+cuerpo+(fin?'<button type="button" class="segaccion" id="segfin">Cerrar seguimiento</button>':'<p class="segnota">🔊 Deja esta página abierta para avisarte</p>');
+  boton.textContent="🍺 Tu pedido · "+x.estado;
+  caja.hidden=!pedidoAbierto;boton.hidden=pedidoAbierto;
+  $("#segmin").onclick=function(){pedidoAbierto=false;caja.hidden=true;boton.hidden=false};
+  boton.onclick=function(){pedidoAbierto=true;caja.hidden=false;boton.hidden=true};
+  if(fin)$("#segfin").onclick=function(){store("pc_pedido",null);store("pc_visto",null);caja.hidden=boton.hidden=true;document.title=tituloBase};
+}
 function seguirPedido(){
-  var id=store("pc_pedido"),av=$("#estado");clearTimeout(reloj);if(!id)return;
-  fetch(API_URL,{method:"POST",body:JSON.stringify({accion:"estadoPedido",id:id})}).then(function(x){return x.json()}).then(function(x){
-    if(!x.ok)return;
-    var fin=x.estado==="Entregado"||x.estado==="Rechazado";
-    av.hidden=false;av.textContent="Tu pedido: "+x.estado+(x.respuesta?" · "+x.respuesta:"")+" · "+fmt(+x.total)+(fin?" (toca para cerrar)":"");
-    av.onclick=fin?function(){store("pc_pedido",null);av.hidden=true}:null;
-    if(!fin)reloj=setTimeout(seguirPedido,15000);
+  var id=store("pc_pedido");clearTimeout(reloj);if(!id)return;
+  fetch(API_URL,{method:"POST",body:JSON.stringify({accion:"estadoPedido",id:id})}).then(function(r){return r.json()}).then(function(x){
+    if(!x.ok||id!==store("pc_pedido"))return;
+    var firma=id+x.estado+x.respuesta,cambio=firma!==store("pc_visto");
+    if(cambio){store("pc_visto",firma);pedidoAbierto=true;tono(x.estado==="Rechazado");document.title="🔔 Pedido: "+x.estado}
+    if(cambio||visto!==firma){visto=firma;pintarPedido(x)}
+    if(x.estado!=="Entregado"&&x.estado!=="Rechazado")reloj=setTimeout(seguirPedido,10000);
   }).catch(function(){reloj=setTimeout(seguirPedido,30000)});
 }
 seguirPedido();
+document.addEventListener("visibilitychange",function(){if(!document.hidden)seguirPedido()});
 $("#v2").onsubmit=function(e){
   e.preventDefault();
   var dom=isDom(),n=$("#n").value.trim(),tel=$("#p").value.replace(/\D/g,""),a=$("#a").value.trim(),r=$("#r").value.trim(),o=$("#o").value.trim();
@@ -1269,6 +1295,6 @@ badge.textContent="Precios de referencia";
 hero.insertBefore(iconos,acts);hero.insertBefore(marca,acts);
 })();
 </script>
-<div id="estado" role="status" hidden style="position:fixed;top:0;left:0;right:0;z-index:9999;padding:12px;background:#ffd23f;color:#17120d;text-align:center;font-weight:600"></div>
+<div id="seg" role="status" hidden></div><button type="button" id="segbtn" hidden></button>
 </body>
 </html>
