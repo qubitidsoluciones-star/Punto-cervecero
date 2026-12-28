@@ -50,8 +50,8 @@ function vigilar(){clearTimeout(reloj);if(!token)return;
     if(modo==="pedidos")pintar();
   }).catch(function(){msg("Sin conexión: los pedidos no se están actualizando")}).then(function(){if(token){clearTimeout(reloj);reloj=setTimeout(vigilar,15000)}})}
 function tarjetaPedido(p){
-  var sig={Pendiente:["Aceptado","Rechazado"],Aceptado:["En camino","Entregado","Rechazado"],"En camino":["Entregado","Rechazado"]}[p.Estado]||[];
-  return '<div class="item" style="display:block"><b>'+esc(p.Estado)+" · $"+Number(p.Total).toLocaleString("es-CO")+"</b> <small>"+esc(p.Fecha)+"</small><br>"+esc(p.Cliente)+' · <a style="color:#ffd23f" href="tel:'+esc(p.Celular)+'">'+esc(p.Celular)+"</a><br>"+esc(p.Entrega+" "+p.Direccion)+"<br>"+p.items.map(function(i){return esc(i.Cantidad+" × "+i.Nombre)}).join("<br>")+(p.Nota?"<br><i>"+esc(p.Nota)+"</i>":"")+'<div class="fila">'+sig.map(function(e){return '<button data-p="'+esc(p.ID)+'" data-e="'+e+'">'+(e==="Aceptado"?"Aceptar":e==="Rechazado"?"Rechazar":e)+"</button>"}).join("")+"</div></div>"}
+  var sig={Pendiente:["Aceptado","Rechazado"],Aceptado:[p.Entrega==="Recoger"?"Listo para recoger":"En camino","Entregado","Rechazado"],"Listo para recoger":["Entregado","Rechazado"],"En camino":["Entregado","Rechazado"]}[p.Estado]||[];
+  return '<div class="item" style="display:block"><b>'+esc(p.Estado)+" · $"+Number(p.Total).toLocaleString("es-CO")+"</b> <small>"+esc(p.Fecha)+"</small><br>"+esc(p.Cliente)+' · <a style="color:#ffd23f" href="tel:'+esc(p.Celular)+'">'+esc(p.Celular)+"</a><br>"+"<b>"+(p.Entrega==="Recoger"?"🏪 RECOGE EN EL LOCAL":"🛵 DOMICILIO")+"</b> "+esc(p.Direccion)+"<br>"+p.items.map(function(i){return esc(i.Cantidad+" × "+i.Nombre)}).join("<br>")+(p.Nota?"<br><i>"+esc(p.Nota)+"</i>":"")+'<div class="fila">'+sig.map(function(e){return '<button data-p="'+esc(p.ID)+'" data-e="'+e+'" data-r="'+esc(p.Entrega)+'">'+(e==="Aceptado"?"Aceptar":e==="Rechazado"?"Rechazar":e)+"</button>"}).join("")+"</div></div>"}
 function pintar(){var q=$("#q").value.toLowerCase();
   $("#to").className=modo==="pedidos"?"":"gris";$("#q").hidden=$("#nuevo").hidden=modo==="pedidos";
   if(modo==="pedidos"){$("#tp").className=$("#tm").className="gris";$("#lista").innerHTML=D.pedidos.map(tarjetaPedido).join("")||"<p>Aún no hay pedidos.</p>";return}
@@ -64,7 +64,25 @@ function abrir(x){actual=x;seguro=false;$("#borrar").textContent="Borrar";$("#bo
       h='<select name="'+c+'">'+ops.map(function(o){return "<option"+(o===x[c]?" selected":"")+">"+esc(o)+"</option>"}).join("")+"</select>"}
     else h='<input name="'+c+'" value="'+v+'" type="'+(c==="Precio"?"number":c==="Desde"||c==="Hasta"?"date":"text")+'"'+(c==="Nombre"||c==="Precio"?" required":"")+(c==="Precio"?' min="1"':"")+">";
     return "<label>"+c+h+"</label>"}).join("");
+  if(modo==="promociones")armarPromo(x);
   $("#dlg").showModal()}
+var partes=[];
+function nom(p){return p.Nombre+(p.Variante?" ("+p.Variante+")":"")}
+function armarPromo(x){
+  partes=String(x.Productos||"").split(",").map(function(s){var t=s.split(":");return{id:t[0],q:+t[1]}}).filter(function(a){return a.q&&D.productos.some(function(p){return p.ID===a.id})});
+  var campo=$("#f").elements.Productos;campo.type="hidden";campo.parentNode.style.display="none";
+  campo.parentNode.insertAdjacentHTML("beforebegin",'<label>Buscar producto<input id="bp" list="prods" autocomplete="off"></label><datalist id="prods">'+D.productos.map(function(p){return '<option value="'+esc(nom(p))+'">'}).join("")+'</datalist><div class="fila"><input id="cant" type="number" min="1" value="1"><button type="button" id="agregar">Agregar</button></div><div id="elegidos"></div>');
+  $("#agregar").onclick=function(){
+    var p=D.productos.filter(function(p){return nom(p)===$("#bp").value})[0],q=Math.floor(+$("#cant").value);
+    if(!p||q<1){msg("Elige un producto de la lista");return}
+    msg("");partes.push({id:p.ID,q:q});$("#bp").value="";listaPromo()};
+  $("#elegidos").onclick=function(e){if(e.target.dataset.i){partes.splice(+e.target.dataset.i,1);listaPromo()}};
+  listaPromo()}
+function listaPromo(){var total=0;
+  $("#elegidos").innerHTML=partes.map(function(a,i){var p=D.productos.filter(function(p){return p.ID===a.id})[0];total+=a.q*p.Precio;
+    return '<div class="item"><span>'+a.q+" × "+esc(nom(p))+'</span><button type="button" class="gris" data-i="'+i+'" aria-label="Quitar">✕</button></div>'}).join("")+"<p>Precio normal: <b>$"+total.toLocaleString("es-CO")+"</b></p>";
+  var f=$("#f").elements;f.Productos.value=partes.map(function(a){return a.id+":"+a.q}).join(",");
+  if(!f.Nombre.value&&partes.length){var p=D.productos.filter(function(p){return p.ID===partes[0].id})[0];f.Nombre.value="Oferta "+nom(p)}}
 function ocupado(b){[].forEach.call(document.querySelectorAll("button"),function(x){x.disabled=b})}
 function enviar(o){ocupado(true);return api(o).then(function(){$("#dlg").close();return cargar()}).then(function(){msg("Guardado ✓")}).catch(fallo).then(function(){ocupado(false)})}
 $("#pedir").onclick=function(){ocupado(true);api({accion:"pedirCodigo"}).then(function(){msg("Código enviado. Revisa el correo.")}).catch(fallo).then(function(){ocupado(false)})};
@@ -75,7 +93,7 @@ $("#nuevo").onclick=function(){abrir({Estado:"Activo"})};
 $("#to").onclick=function(){modo="pedidos";pintar()};
 document.addEventListener("click",function(){if(window.Notification&&Notification.permission==="default")Notification.requestPermission();try{AC=AC||new AudioContext();AC.resume()}catch(e){}});
 $("#lista").onclick=function(e){var b=e.target.dataset;
-  if(b.p){var t=b.e==="Aceptado"?prompt("Tiempo estimado","Llega en 30 minutos"):b.e==="Rechazado"?prompt("Motivo del rechazo",""):"";
+  if(b.p){var t=b.e==="Aceptado"?prompt("Tiempo estimado",b.r==="Recoger"?"Puedes recogerlo en 15 minutos":"Llega en 30 minutos"):b.e==="Rechazado"?prompt("Motivo del rechazo",""):"";
     if(t===null)return;ocupado(true);api({accion:"cambiarPedido",id:b.p,estado:b.e,respuesta:t}).then(vigilar).catch(fallo).then(function(){ocupado(false)});return}
   var id=b.id;if(id)abrir(D[modo].filter(function(x){return x.ID===id})[0])};
 $("#f").onsubmit=function(e){e.preventDefault();var d={ID:actual.ID};CAMPOS[modo].forEach(function(c){d[c]=e.target.elements[c].value.trim()});
