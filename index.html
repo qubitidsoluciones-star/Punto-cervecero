@@ -223,6 +223,28 @@ var C=[
 {"n": "Coctelería", "e": "🍹", "h": 300, "i": [["Granadina del Bosque x 1 Litro", "Sirope de granadina para coctelería, botella de 1 litro", 27900], ["Amaretto Disaronno x 750ml", "Licor Amaretto Disaronno Originale, botella 750 ml", 154900], ["Amaretto Hot Brothers x 1 Litro", "Licor Amaretto Hot, botella de 1 litro", 39900], ["Blue Curacao del Bosque x 1 Litro", "Sirope/licor Blue Curacao, botella de 1 litro", 27900], ["Absenta 55 x 700ml", "Licor de absenta, botella 700 ml", 150000], ["Aperol x 750ml", "Aperitivo Aperol, botella 750 ml", 96900], ["Campari x 750ml", "Aperitivo Campari, botella 750 ml", 114900], ["Licor de Café Coloma x 750ml", "Licor de café Coloma, botella 750 ml", 64900], ["Licor de Coco Convier x 750ml", "Licor de coco Convier, botella 750 ml", 51900], ["Frangelico x 700ml", "Licor de avellana Frangelico, botella 700 ml", 149900], ["Heretic x 700ml", "Licor de hierbas Heretic, botella 700 ml", 78900], ["Jägermeister x 375ml", "Licor de hierbas Jägermeister, media botella", 72900], ["Jägermeister x 700ml", "Licor de hierbas Jägermeister, botella 700 ml", 116900], ["Mixer Margarita x 1 Litro", "Mezclador para margarita, botella de 1 litro", 39900], ["Triple Sec Blanco Convier x 750ml", "Licor Triple Sec Blanco Convier, botella 750 ml", 72900], ["Triple Sec Blue Curacao Convier x 750ml", "Licor Triple Sec Blue Curacao Convier, botella 750 ml", 70900], ["Triple Sec Finescall x 1 Litro", "Licor Triple Sec Finescall, botella de 1 litro", 41900], ["Zumo de Limón x 1 Litro", "Zumo de limón para coctelería, botella de 1 litro", 13500]]},
 {"n": "Pasantes", "e": "🧊", "h": 170, "i": [["Red Bull unidad", "Bebida energizante Red Bull, lata individual", 6500], ["Monster Energy 473ml", "Bebida energizante Monster Energy, lata 473 ml", 8900], ["Red Bull 250ml x4", "Paquete de Red Bull 250 ml; la descripción del sitio presenta inconsistencia en cantidad", 26000], ["Ensure 220ml", "Bebida/suplemento Ensure, unidad 220 ml", 13900], ["Gatorade Tropical 500ml", "Bebida hidratante Gatorade, unidad 500 ml sabor tropical", 3600], ["Red Bull 250ml x24", "Paquete de Red Bull 250 ml x 24 unidades", 158900], ["Electrolit 625ml x12 Maracuyá", "Caja de suero Electrolit sabor maracuyá x 12 unidades", 98900], ["Coca-Cola Original 1.5L", "Gaseosa Coca-Cola Original, botella 1.5 litros", 8000], ["Coca-Cola 250ml unidad", "Gaseosa Coca-Cola Original mini, unidad 250 ml", 3000], ["Coca-Cola 250ml x12", "Gaseosa Coca-Cola, paquete x 12 unidades de 250 ml", 25900], ["Coca-Cola 400ml unidad", "Gaseosa Coca-Cola, unidad 400 ml", 3600], ["Coca-Cola 400ml x12", "Gaseosa Coca-Cola, paquete x 12; el texto de descripción del sitio indica otra presentación", 40900], ["Canada Dry 300ml unidad", "Mezclador agua tónica Canada Dry, unidad 300 ml", 3000], ["Canada Dry 300ml x24", "Mezclador agua tónica Canada Dry, paquete x 24 unidades", 67900], ["Bretaña 300ml unidad", "Mezclador Bretaña, gaseosa personal 300 ml", 3000], ["Bretaña 1.5L", "Mezclador Bretaña, botella 1.5 litros", 6900], ["Ginger Ale 1.5L", "Mezclador Ginger Ale, botella 1.5 litros", 6500], ["Ginger Beer 207ml", "Mezclador Ginger Beer 976, unidad 207 ml", 8000], ["Agua Cristal 600ml x24", "Paquete de Agua Cristal 600 ml x 24 unidades", 8000], ["Agua Cristal con gas 600ml x24", "Paquete de Agua Cristal con gas, presentación 600 ml", 37900], ["Agua Cristal pequeña x24", "Paquete de Agua Cristal 300 ml x 24 unidades", 18900], ["Agua Manantial 600ml x12", "Paquete de Agua Manantial en botella plástica x 12", 35900]]}
 ];
+var API_URL="https://script.google.com/macros/s/AKfycbya2-Azuve5MhKbCEdrH6sr11Q3E4IEZyZVS5r-mGO87z7OhfMnpECY3Mm58EJgw6PT0A/exec";
+(function(){
+  if(!API_URL)return;
+  function usar(k){C=k.categorias;OFF=k.agotados;FOTOS=k.fotos;DOM=k.domicilio}
+  function firma(){return JSON.stringify([C,OFF,FOTOS,DOM])}
+  try{
+    var nuevo=localStorage.getItem("pc_new");
+    if(nuevo){localStorage.setItem("pc_cat",nuevo);localStorage.removeItem("pc_new");
+      // las claves del carrito dependen de la posición de cada producto
+      ["pc_cart","pc_last","pc_prev","pc_pausa"].forEach(function(x){localStorage.removeItem(x)})}
+    var k=JSON.parse(localStorage.getItem("pc_cat"));
+    if(k)usar(k);
+  }catch(e){}
+  var actual=firma();
+  fetch(API_URL).then(function(r){return r.json()}).then(function(k){
+    if(!k.ok||!k.categorias.length)return;
+    if(JSON.stringify([k.categorias,k.agotados,k.fotos,k.domicilio])===actual)return;
+    localStorage.setItem("pc_new",JSON.stringify(k));
+    var c=JSON.parse(localStorage.getItem("pc_cart")||"{}");
+    if(!Object.keys(c||{}).length&&!document.body.classList.contains("lock"))location.reload();
+  }).catch(function(){}); // si falla, queda el catálogo que ya se muestra
+})();
 var $=function(s){return document.querySelector(s)},$$=function(s){return document.querySelectorAll(s)},L={},cart={},MAX=20;
 function fmt(n){return "$"+n.toLocaleString("es-CO")}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
