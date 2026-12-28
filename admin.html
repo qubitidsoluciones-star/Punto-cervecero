@@ -19,7 +19,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog{padding:20px;background:#1d160
   <button id="entrar">Entrar</button>
 </div>
 <div id="panel" hidden>
-  <div class="fila" style="flex-wrap:wrap"><button id="to">Pedidos</button><button id="tp" class="gris">Productos</button><button id="tm" class="gris">Promociones</button><button id="tv" class="gris">Mesas</button><button id="ti" class="gris">Inventario</button><button id="th" class="gris">Historial</button><button id="nuevo">＋ Nuevo</button></div>
+  <div class="fila" style="flex-wrap:wrap"><button id="to">Pedidos</button><button id="tp" class="gris">Productos</button><button id="tm" class="gris">Promociones</button><button id="tv" class="gris">Mesas</button><button id="ti" class="gris">Inventario</button><button id="th" class="gris">Historial</button><button id="ta" class="gris">⚙️ Ajustes</button><button id="nuevo">＋ Nuevo</button></div>
   <input id="q" placeholder="Buscar…"><div id="lista"></div>
 </div>
 <dialog id="dlg"><form id="f"><div id="campos"></div>
@@ -70,7 +70,7 @@ function mostrarMov(id){
   $("#dlg").showModal()}
 function pintar(){var q=$("#q").value.toLowerCase();
   $("#ti").className=modo==="inventario"?"":"gris";$("#th").className=modo==="historial"?"":"gris";
-  var due=D.rol==="Dueño";$("#tv").className=modo==="mesas"?"":"gris";$("#tv").hidden=$("#th").hidden=$("#tp").hidden=$("#tm").hidden=!due;
+  var due=D.rol==="Dueño";$("#ta").hidden=!due;$("#tv").className=modo==="mesas"?"":"gris";$("#tv").hidden=$("#th").hidden=$("#tp").hidden=$("#tm").hidden=!due;
   if(modo==="inventario"||modo==="historial"){$("#to").className=$("#tp").className=$("#tm").className="gris";$("#nuevo").hidden=true;$("#q").hidden=modo==="historial";vistaExtra(q);return}
   $("#to").className=modo==="pedidos"?"":"gris";$("#q").hidden=$("#nuevo").hidden=modo==="pedidos";
   if(modo==="pedidos"){$("#tp").className=$("#tm").className="gris";$("#lista").innerHTML=D.pedidos.map(tarjetaPedido).join("")||"<p>Aún no hay pedidos.</p>";return}
@@ -158,6 +158,10 @@ $("#entrar").onclick=function(){ocupado(true);api({accion:"ingresar",correo:$("#
 $("#tp").onclick=function(){modo="productos";pintar()};$("#tm").onclick=function(){modo="promociones";pintar()};
 $("#q").oninput=pintar;$("#cancelar").onclick=function(){$("#dlg").close()};
 $("#nuevo").onclick=function(){abrir({Estado:"Activo"})};
+$("#ta").onclick=function(){var a=D.ajustes;if(!a){msg("Publica una Nueva versión del script");return}
+  actual={ajustes:1};$("#err").textContent="";$("#borrar").hidden=true;
+  $("#campos").innerHTML='<label>Recibir pedidos<select name="abierto"><option value="Sí">Sí, según el horario</option><option value="No">No, cerrado ahora</option></select></label><label>Abre<input type="time" name="hora_abre" value="'+esc(a.hora_abre)+'"></label><label>Cierra<input type="time" name="hora_cierra" value="'+esc(a.hora_cierra)+'"></label><label>Valor del domicilio<input type="number" min="0" name="valor_domicilio" value="'+esc(a.valor_domicilio)+'"></label>';
+  $("#f").elements.abierto.value=a.abierto;$("#dlg").showModal()};
 $("#tv").onclick=function(){modo="mesas";pintar()};
 $("#ti").onclick=function(){modo="inventario";pintar()};
 $("#th").onclick=function(){api({accion:"historial"}).then(function(r){H=r.datos;modo="historial";pintar()}).catch(fallo)};
@@ -172,6 +176,7 @@ $("#lista").onclick=function(e){var b=e.target.dataset;
   var id=b.id;if(id)abrir(D[modo].filter(function(x){return x.ID===id})[0])};
 $("#f").onsubmit=function(e){e.preventDefault();
   if(actual.mov){var el=e.target.elements;enviar({accion:"movimiento",id:actual.mov,tipo:el.tipo.value,cantidad:+el.cantidad.value,motivo:el.motivo.value});return}
+  if(actual.ajustes){var a=e.target.elements;enviar({accion:"guardarAjustes",datos:{abierto:a.abierto.value,hora_abre:a.hora_abre.value,hora_cierra:a.hora_cierra.value,valor_domicilio:+a.valor_domicilio.value}});return}
   var d={ID:actual.ID};CAMPOS[modo].forEach(function(c){d[c]=e.target.elements[c].value.trim()});
   d.Precio=Number(d.Precio);enviar({accion:{productos:"guardarProducto",promociones:"guardarPromocion",mesas:"guardarMesa"}[modo],datos:d})};
 $("#borrar").onclick=function(){if(!seguro){seguro=true;this.textContent="¿Seguro? Toca otra vez";return}
