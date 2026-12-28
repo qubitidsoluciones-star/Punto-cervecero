@@ -9,7 +9,7 @@ button{cursor:pointer;background:#c8641a;border:0;font-weight:600;width:auto}
 label{display:block;margin:10px 0;font-size:14px}.fila{display:flex;gap:8px;margin:8px 0}.fila>input{flex:1}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #3a2f22}
 .gris{background:#3a2f22}#msg{position:sticky;top:0;background:#17120d;color:#ffd23f;padding:4px 0;min-height:28px}
-dialog{background:#1d160f;color:inherit;border:1px solid #5a4a35;border-radius:12px;width:min(94vw,520px)}
+dialog::backdrop{background:rgba(0,0,0,.7)}dialog{padding:20px;background:#1d160f;color:inherit;border:1px solid #5a4a35;border-radius:12px;width:min(94vw,520px)}
 </style></head><body>
 <h1>Punto Cervecero</h1><div id="msg" role="status"></div>
 <div id="login">
@@ -24,6 +24,9 @@ dialog{background:#1d160f;color:inherit;border:1px solid #5a4a35;border-radius:1
 <dialog id="dlg"><form id="f"><div id="campos"></div>
   <div class="fila"><button>Guardar</button><button type="button" id="cancelar" class="gris">Cancelar</button><button type="button" id="borrar" class="gris">Borrar</button></div>
   <div id="err" role="alert"></div></form></dialog>
+<dialog id="preg"><form id="pf"><h2 id="pt" style="margin-top:0;font-size:1.2rem"></h2><div id="po" class="fila" style="flex-wrap:wrap"></div>
+  <input id="pv" maxlength="200" aria-labelledby="pt">
+  <div class="fila" style="justify-content:flex-end"><button type="button" class="gris" id="pc">Cancelar</button><button id="pk"></button></div></form></dialog>
 <script>
 var API="https://script.google.com/macros/s/AKfycbya2-Azuve5MhKbCEdrH6sr11Q3E4IEZyZVS5r-mGO87z7OhfMnpECY3Mm58EJgw6PT0A/exec";
 var $=function(s){return document.querySelector(s)},token=sessionStorage.getItem("pc_adm"),D,modo="pedidos",actual,seguro;
@@ -116,6 +119,18 @@ function armarFoto(){
       },"image/jpeg",.82)};
     img.onerror=function(){msg("No se pudo leer esa imagen")};
     img.src=url}}
+function preguntar(titulo,opciones,boton){
+  var d=$("#preg");if(d.open)return Promise.resolve(null);
+  $("#pt").textContent=titulo;$("#pk").textContent=boton;$("#pv").value=opciones.length&&boton==="Aceptar pedido"?opciones[1]:"";
+  $("#pv").placeholder="Elige una opción o escribe";
+  $("#po").innerHTML=opciones.map(function(o){return '<button type="button" class="gris">'+esc(o)+"</button>"}).join("");
+  return new Promise(function(listo){
+    var res=null;
+    $("#po").onclick=function(e){if(e.target.tagName==="BUTTON")$("#pv").value=e.target.textContent};
+    $("#pc").onclick=function(){d.close()};
+    $("#pf").onsubmit=function(e){e.preventDefault();res=$("#pv").value.trim();d.close()};
+    d.addEventListener("close",function(){listo(res)},{once:true});
+    d.showModal()})}
 function ocupado(b){[].forEach.call(document.querySelectorAll("button"),function(x){x.disabled=b})}
 function enviar(o){ocupado(true);return api(o).then(function(){$("#dlg").close();return cargar()}).then(function(){msg("Guardado ✓")}).catch(fallo).then(function(){ocupado(false)})}
 $("#pedir").onclick=function(){ocupado(true);api({accion:"pedirCodigo"}).then(function(){msg("Código enviado. Revisa el correo.")}).catch(fallo).then(function(){ocupado(false)})};
@@ -126,8 +141,10 @@ $("#nuevo").onclick=function(){abrir({Estado:"Activo"})};
 $("#to").onclick=function(){modo="pedidos";pintar()};
 document.addEventListener("click",function(){if(window.Notification&&Notification.permission==="default")Notification.requestPermission();try{AC=AC||new AudioContext();AC.resume()}catch(e){}});
 $("#lista").onclick=function(e){var b=e.target.dataset;
-  if(b.p){var t=b.e==="Aceptado"?prompt("Tiempo estimado",b.r==="Recoger"?"Puedes recogerlo en 15 minutos":"Llega en 30 minutos"):b.e==="Rechazado"?prompt("Motivo del rechazo",""):"";
-    if(t===null)return;ocupado(true);api({accion:"cambiarPedido",id:b.p,estado:b.e,respuesta:t}).then(vigilar).catch(fallo).then(function(){ocupado(false)});return}
+  if(b.p){var id=b.p,estado=b.e,rec=b.r==="Recoger";
+    var paso=estado==="Aceptado"?preguntar("Tiempo estimado",(rec?["15","25","40"]:["20","30","45"]).map(function(m){return (rec?"Puedes recogerlo en ":"Llega en ")+m+" minutos"}),"Aceptar pedido"):
+      estado==="Rechazado"?preguntar("Motivo del rechazo",["Producto agotado","Fuera de la zona de entrega","Ya estamos cerrados"],"Rechazar pedido"):Promise.resolve("");
+    paso.then(function(t){if(t===null)return;ocupado(true);api({accion:"cambiarPedido",id:id,estado:estado,respuesta:t}).then(vigilar).catch(fallo).then(function(){ocupado(false)})});return}
   var id=b.id;if(id)abrir(D[modo].filter(function(x){return x.ID===id})[0])};
 $("#f").onsubmit=function(e){e.preventDefault();var d={ID:actual.ID};CAMPOS[modo].forEach(function(c){d[c]=e.target.elements[c].value.trim()});
   d.Precio=Number(d.Precio);enviar({accion:modo==="productos"?"guardarProducto":"guardarPromocion",datos:d})};
