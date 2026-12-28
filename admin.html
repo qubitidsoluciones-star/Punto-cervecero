@@ -65,6 +65,7 @@ function abrir(x){actual=x;seguro=false;$("#borrar").textContent="Borrar";$("#bo
     else h='<input name="'+c+'" value="'+v+'" type="'+(c==="Precio"?"number":c==="Desde"||c==="Hasta"?"date":"text")+'"'+(c==="Nombre"||c==="Precio"?" required":"")+(c==="Precio"?' min="1"':"")+">";
     return "<label>"+c+h+"</label>"}).join("");
   if(modo==="promociones")armarPromo(x);
+  if(modo==="productos")armarFoto();
   $("#dlg").showModal()}
 var partes=[];
 function nom(p){return p.Nombre+(p.Variante?" ("+p.Variante+")":"")}
@@ -89,6 +90,32 @@ function listaPromo(){var total=0,textos=[];
   sugerir(f.Nombre,textos.length?"Promo "+textos.join(" + "):"");
   sugerir(f.Descripcion,textos.length?"Lleva "+textos.join(" + ")+" (antes "+pesos(total)+")":"")}
 function sugerir(campo,texto){if(!campo.value||campo.value===campo.dataset.auto){campo.value=texto;campo.dataset.auto=texto}}
+function slug(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function armarFoto(){
+  var f=$("#f").elements,caja=f.Foto.parentNode;
+  caja.insertAdjacentHTML("afterend",'<label>Preparar foto<input type="file" id="arch" accept="image/*"></label><img id="vista" alt="" hidden style="max-width:160px;border-radius:8px"><p><small id="ayuda"></small></p>');
+  function ver(){var v=$("#vista");v.hidden=true;$("#ayuda").textContent="";if(!f.Foto.value)return;
+    v.onload=function(){v.hidden=false;$("#ayuda").textContent="La foto ya está publicada ✓"};
+    v.onerror=function(){$("#ayuda").textContent="Aún no se encuentra "+f.Foto.value+" en el repositorio."};
+    v.src=f.Foto.value+"?v="+Date.now()}
+  f.Foto.onchange=ver;ver();
+  $("#arch").onchange=function(){
+    var archivo=this.files[0];if(!archivo)return;
+    if(!f.Nombre.value.trim()){msg("Escribe primero el nombre del producto");this.value="";return}
+    var img=new Image(),url=URL.createObjectURL(archivo);
+    img.onload=function(){
+      var e=Math.min(1,600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+      c.width=Math.round(img.width*e);c.height=Math.round(img.height*e);
+      var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){
+        var nombre=slug(f.Nombre.value)+".jpg",a=document.createElement("a");
+        a.href=URL.createObjectURL(b);a.download=nombre;a.click();
+        f.Foto.value="fotos/"+nombre;
+        $("#ayuda").textContent="Se descargó "+nombre+" ("+Math.round(b.size/1024)+" KB). Súbela a la carpeta fotos del repositorio y toca Guardar.";
+      },"image/jpeg",.82)};
+    img.onerror=function(){msg("No se pudo leer esa imagen")};
+    img.src=url}}
 function ocupado(b){[].forEach.call(document.querySelectorAll("button"),function(x){x.disabled=b})}
 function enviar(o){ocupado(true);return api(o).then(function(){$("#dlg").close();return cargar()}).then(function(){msg("Guardado ✓")}).catch(fallo).then(function(){ocupado(false)})}
 $("#pedir").onclick=function(){ocupado(true);api({accion:"pedirCodigo"}).then(function(){msg("Código enviado. Revisa el correo.")}).catch(fallo).then(function(){ocupado(false)})};
