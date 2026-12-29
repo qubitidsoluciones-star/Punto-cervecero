@@ -152,7 +152,7 @@ function preguntar(titulo,opciones,boton){
     d.addEventListener("close",function(){listo(res)},{once:true});
     d.showModal()})}
 function ocupado(b){[].forEach.call(document.querySelectorAll("button"),function(x){x.disabled=b})}
-function enviar(o){ocupado(true);return api(o).then(function(){$("#dlg").close();return cargar()}).then(function(){msg("Guardado ✓")}).catch(fallo).then(function(){ocupado(false)})}
+function enviar(o){ocupado(true);return api(o).then(function(r){$("#dlg").close();return cargar().then(function(){msg((r.datos&&r.datos.aviso)||"Guardado ✓")})}).catch(fallo).then(function(){ocupado(false)})}
 $("#pedir").onclick=function(){ocupado(true);api({accion:"pedirCodigo",correo:$("#correo").value}).then(function(){msg("Código enviado. Revisa el correo.")}).catch(fallo).then(function(){ocupado(false)})};
 $("#entrar").onclick=function(){ocupado(true);api({accion:"ingresar",correo:$("#correo").value,codigo:$("#codigo").value.trim()}).then(function(r){token=r.token;sessionStorage.setItem("pc_adm",token);$("#codigo").value="";return cargar()}).catch(fallo).then(function(){ocupado(false)})};
 $("#tp").onclick=function(){modo="productos";pintar()};$("#tm").onclick=function(){modo="promociones";pintar()};
